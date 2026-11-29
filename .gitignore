@@ -2,6 +2,9 @@
 .omc/
 
 # ChatGPT 원본 PNG (레시피에는 변환한 JPG를 씀)
-week-1/quests/곰탕_단계이미지/
-week-1/quests/미역국_단계이미지/
-week-1/quests/오일파스타_단계이미지/
+week-1/quests/quest-1/곰탕_단계이미지/
+week-1/quests/quest-1/미역국_단계이미지/
+week-1/quests/quest-1/오일파스타_단계이미지/
+
+# ChatGPT 만화 원본 PNG (변환한 JPG를 씀)
+week-1/quests/quest-2/만화/원본_*.png
