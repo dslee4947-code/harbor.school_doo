@@ -8,3 +8,7 @@ test123/week1/quest-1/오일파스타_단계이미지/
 
 # ChatGPT 만화 원본 PNG (변환한 JPG를 씀)
 test123/week1/quest-2/만화/원본_*.png
+
+# 로컬 백업 (week-1.zip과 그 압축을 푼 사본, 저장소에는 넣지 않음)
+*.zip
+week-1/week-1/
