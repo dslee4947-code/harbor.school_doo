@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>단호박 푸딩 레시피</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    :root {
+      --bg: #fafafa;
+      --card: #ffffff;
+      --line: #dbdbdb;
+      --text: #262626;
+      --sub: #8e8e8e;
+      --accent: #ff8a3d;          /* 단호박 주황 */
+      --accent-soft: #fff5ec;
+      --heart: #ed4956;
+      --link: #00376b;
+      --ring: linear-gradient(45deg, #ffb347, #ff7a45, #e8456b);
+    }
+    * { box-sizing: border-box; }
+    html, body { overflow-x: hidden; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", -apple-system, "Malgun Gothic", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    button { font: inherit; color: inherit; }
+
+    /* ===== 상단 바 ===== */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      height: 54px; background: rgba(255,255,255,.95);
+      border-bottom: 1px solid var(--line); backdrop-filter: blur(8px);
+    }
+    .topbar-inner {
+      max-width: 935px; height: 100%; margin: 0 auto; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent); }
+    .topbar svg { width: 24px; height: 24px; }
+
+    .app { max-width: 470px; margin: 0 auto; }
+
+    /* ===== 프로필 ===== */
+    .profile { padding: 20px 16px 8px; background: var(--card); }
+    .profile-row { display: flex; align-items: center; gap: 24px; }
+    .avatar-lg { width: 86px; height: 86px; border-radius: 50%; padding: 3px; background: var(--ring); flex-shrink: 0; }
+    .avatar-lg img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #fff; }
+    .stats { display: flex; flex: 1; justify-content: space-around; text-align: center; }
+    .stats b { display: block; font-size: 16px; }
+    .stats span { color: var(--sub); font-size: 13px; }
+    .bio { margin-top: 12px; }
+    .bio b { display: block; }
+    .bio .tag { color: var(--link); }
+
+    /* ===== 재료 하이라이트 ===== */
+    .highlights {
+      display: flex; gap: 14px; overflow-x: auto;
+      padding: 14px 16px 16px; background: var(--card);
+      border-bottom: 1px solid var(--line); scrollbar-width: none;
+    }
+    .highlights::-webkit-scrollbar { display: none; }
+    .hl { flex-shrink: 0; width: 66px; text-align: center; font-size: 12px; }
+    .hl .circle {
+      width: 64px; height: 64px; margin: 0 auto 4px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 28px;
+      background: var(--accent-soft); border: 1px solid var(--line);
+    }
+    .hl small { display: block; color: var(--sub); font-size: 11px; }
+
+    /* ===== 재료 카드 ===== */
+    .ingredients {
+      margin: 12px 0; padding: 16px; background: var(--card);
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    }
+    .ingredients h2, .tips h2 { margin: 0 0 10px; font-size: 15px; }
+    .ingredients ul { list-style: none; margin: 0; padding: 0; }
+    .ingredients li { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #eee; }
+    .ingredients li span:last-child { color: var(--sub); white-space: nowrap; }
+    .total {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: var(--accent-soft); font-weight: 700; display: flex; justify-content: space-between;
+    }
+    .total span:last-child { color: var(--accent); }
+
+    .note { padding: 0 16px 10px; color: var(--sub); font-size: 12px; text-align: center; }
+
+    /* ===== 조리 게시글 (캐러셀) ===== */
+    .post { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+    .post-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+    .avatar-sm { width: 34px; height: 34px; border-radius: 50%; padding: 2px; background: var(--ring); flex-shrink: 0; }
+    .avatar-sm img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
+    .who { flex: 1; line-height: 1.25; }
+    .who small { display: block; color: var(--sub); font-size: 12px; }
+    .step-badge {
+      font-size: 12px; font-weight: 700; color: var(--accent);
+      border: 1.5px solid var(--accent); border-radius: 999px; padding: 2px 10px; white-space: nowrap;
+    }
+
+    .media { position: relative; background: #000; }
+    .track {
+      display: flex; overflow-x: auto;
+      scroll-snap-type: x mandatory; scroll-behavior: smooth;
+      scrollbar-width: none; overscroll-behavior-x: contain;
+    }
+    .track::-webkit-scrollbar { display: none; }
+    .slide { flex: 0 0 100%; scroll-snap-align: center; position: relative; aspect-ratio: 4 / 3; user-select: none; }
+    .slide img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; }
+    .slide .label {
+      position: absolute; left: 12px; bottom: 12px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(0,0,0,.55); color: #fff; font-size: 12px; font-weight: 600;
+    }
+    .counter {
+      position: absolute; top: 12px; right: 12px;
+      padding: 3px 10px; border-radius: 999px;
+      background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 600;
+    }
+    .nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 32px; height: 32px; border-radius: 50%; border: 0;
+      background: rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(0,0,0,.2);
+      display: grid; place-items: center; cursor: pointer; transition: opacity .2s;
+    }
+    .nav svg { width: 16px; height: 16px; }
+    .nav.prev { left: 10px; }
+    .nav.next { right: 10px; }
+    .nav[disabled] { opacity: 0; pointer-events: none; }
+    .pop {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: 90px; color: #fff; opacity: 0; pointer-events: none;
+      text-shadow: 0 4px 20px rgba(0,0,0,.35);
+    }
+    .pop.show { animation: pop .8s ease forwards; }
+    @keyframes pop {
+      0% { opacity: 0; transform: scale(.4); }
+      25% { opacity: 1; transform: scale(1.15); }
+      60% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+
+    .body { display: flex; flex-direction: column; }
+    .actions { display: flex; align-items: center; gap: 14px; padding: 8px 12px 4px; position: relative; }
+    .actions button { background: none; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; }
+    .actions svg { width: 26px; height: 26px; }
+    .actions .save { margin-left: auto; }
+    .like.on svg { fill: var(--heart); stroke: var(--heart); }
+    .save.on svg { fill: var(--text); }
+    .dots {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 4px;
+    }
+    .dots button { width: 6px; height: 6px; border-radius: 50%; background: #c7c7c7; border: 0; padding: 0; cursor: pointer; transition: background .2s, transform .2s; }
+    .dots button.on { background: var(--accent); transform: scale(1.25); }
+    .likes { padding: 0 12px; font-weight: 700; }
+    .caption { padding: 4px 12px 0; min-height: 96px; }
+    .caption .title { font-weight: 700; }
+    .caption .title b { margin-right: 4px; }
+    .hashtags { padding: 4px 12px 0; color: var(--link); }
+    .comment { padding: 6px 12px 14px; color: var(--sub); font-size: 13px; }
+    .comment b { color: var(--text); margin-right: 4px; }
+    .swipe-hint { padding: 0 12px 12px; color: var(--sub); font-size: 12px; }
+
+    /* ===== 팁 ===== */
+    .tips { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 12px; margin-bottom: 12px; }
+    .tip { display: flex; gap: 10px; padding: 8px 0; }
+    .tip .mini { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); display: grid; place-items: center; flex-shrink: 0; }
+    .tip p { margin: 0; }
+    .tip b { margin-right: 4px; }
+
+    footer { text-align: center; padding: 8px 16px 40px; color: var(--sub); font-size: 12px; }
+    footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
+
+    /* ===== 태블릿 이상: 좌우 두 칸 ===== */
+    @media (min-width: 768px) {
+      .app {
+        max-width: 935px; padding: 24px 20px;
+        display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start;
+      }
+      .profile, .highlights, .ingredients, .tips, .post { border: 1px solid var(--line); border-radius: 12px; }
+      .profile { grid-column: 1 / -1; padding: 24px; }
+      .avatar-lg { width: 120px; height: 120px; }
+      .profile-row { gap: 48px; }
+      .stats { justify-content: flex-start; gap: 48px; }
+      .highlights { grid-column: 1 / -1; margin-top: -12px; }
+      .note { grid-column: 1 / -1; margin: -8px 0; }
+      .post { grid-column: 1 / -1; margin: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+      .post .post-head { grid-column: 2; grid-row: 1; border-bottom: 1px solid var(--line); }
+      .post .media { grid-column: 1; grid-row: 1 / span 2; }
+      .post .body { grid-column: 2; grid-row: 2; }
+      .slide { aspect-ratio: 4 / 3.2; }
+      .caption { min-height: 0; padding-top: 12px; flex: 1; }
+      .body .actions { order: 5; border-top: 1px solid var(--line); padding-top: 10px; }
+      .body .likes { order: 6; }
+      .body .swipe-hint { order: 7; padding-top: 4px; }
+      .nav { width: 38px; height: 38px; }
+      .ingredients { margin: 0; }
+      .tips { margin: 0; }
+    }
+    @media (min-width: 1024px) {
+      .post { grid-template-columns: minmax(0, 1fr) 360px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .track { scroll-behavior: auto; }
+      .pop.show { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 바 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo">pudding<span>.</span>log</div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+    </div>
+  </header>
+
+<div class="app">
+
+  <!-- 프로필 -->
+  <section class="profile">
+    <div class="profile-row">
+      <div class="avatar-lg"><img src="단호박푸딩_AI.jpg" alt="단호박 푸딩"></div>
+      <div class="stats">
+        <div><b>7</b><span>단계</span></div>
+        <div><b>30분</b><span>조리</span></div>
+        <div><b>2인분</b><span>분량</span></div>
+      </div>
+    </div>
+    <div class="bio">
+      <b>🎃 단호박 푸딩</b>
+      오븐 없이 젤라틴으로 굳히는 초간단 디저트<br>
+      난이도 쉬움 · 냉장 4시간 · 재료비 약 4,040원<br>
+      <span class="tag">#홈카페 #노오븐디저트 #단호박레시피</span>
+    </div>
+  </section>
+
+  <!-- 재료 하이라이트 -->
+  <nav class="highlights" aria-label="재료">
+    <div class="hl"><div class="circle">🎃</div>단호박<small>300g</small></div>
+    <div class="hl"><div class="circle">🥛</div>우유<small>200ml</small></div>
+    <div class="hl"><div class="circle">🍶</div>생크림<small>100ml</small></div>
+    <div class="hl"><div class="circle">✨</div>젤라틴<small>8g</small></div>
+    <div class="hl"><div class="circle">🍬</div>설탕<small>2큰술</small></div>
+    <div class="hl"><div class="circle">💧</div>물<small>3큰술</small></div>
+  </nav>
+
+  <p class="note">📸 사진은 AI로 만든 이미지예요. 분량은 글을 기준으로 해 주세요.</p>
+
+  <!-- 조리 단계: 옆으로 넘기는 게시글 하나 -->
+  <article class="post" id="post">
+    <div class="post-head">
+      <div class="avatar-sm"><img src="단호박푸딩_AI.jpg" alt=""></div>
+      <div class="who"><b>pudding.log</b><small id="time">⏱</small></div>
+      <span class="step-badge" id="badge">STEP 1/7</span>
+    </div>
+
+    <div class="media">
+      <div class="track" id="track" tabindex="0" aria-label="조리 단계 사진, 좌우로 넘기기"></div>
+      <span class="counter" id="counter">1/7</span>
+      <button class="nav prev" id="prev" aria-label="이전 단계">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="nav next" id="next" aria-label="다음 단계">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="body">
+      <div class="actions">
+        <button class="like" id="like" aria-label="좋아요">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        </button>
+        <button aria-label="댓글">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>
+        </button>
+        <button aria-label="공유">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+        </button>
+        <div class="dots" id="dots" role="tablist" aria-label="단계 선택"></div>
+        <button class="save" id="save" aria-label="저장">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+      </div>
+      <div class="likes">좋아요 <span id="likes">0</span>개</div>
+      <div class="caption" aria-live="polite">
+        <div class="title"><b>pudding.log</b><span id="title"></span></div>
+        <div id="text"></div>
+      </div>
+      <div class="hashtags" id="tags"></div>
+      <div class="comment" id="comment"></div>
+      <div class="swipe-hint">← 옆으로 넘기면 다음 단계 · 사진을 두 번 탭하면 ❤️</div>
+    </div>
+  </article>
+
+  <!-- 재료 상세 -->
+  <section class="ingredients">
+    <h2>🛒 장보기 리스트</h2>
+    <ul>
+      <li><span>단호박 300g <small>(손질 후 약 220g)</small></span><span>1,200원</span></li>
+      <li><span>우유 200ml</span><span>560원</span></li>
+      <li><span>생크림 100ml</span><span>1,800원</span></li>
+      <li><span>젤라틴 가루 8g</span><span>400원</span></li>
+      <li><span>설탕 2큰술 (약 30g)</span><span>80원</span></li>
+      <li><span>물 3큰술 + 찜기용 물 500ml</span><span>-</span></li>
+    </ul>
+    <div class="total"><span>합계 (1인분 약 2,020원)</span><span>약 4,040원</span></div>
+  </section>
+
+  <!-- 팁 -->
+  <section class="tips">
+    <h2>💬 꿀팁 댓글</h2>
+    <div class="tip"><div class="mini">🍯</div><p><b>단맛조절러</b>단호박이 덜 달면 설탕 1큰술 추가! 젤라틴 굳는 데는 영향 없어요.</p></div>
+    <div class="tip"><div class="mini">🔥</div><p><b>불조절장인</b>우유를 팔팔 끓이면 젤라틴이 약해져요. 가장자리가 보글할 때 바로 불 끄기.</p></div>
+    <div class="tip"><div class="mini">🧊</div><p><b>판젤라틴파</b>가루 대신 판 젤라틴은 약 4장. 찬물에 5분 불려 물기 짜고 5단계에 넣어요.</p></div>
+    <div class="tip"><div class="mini">🌰</div><p><b>토핑추천</b>아침에 만들어 두고 먹기 직전 시나몬가루나 견과류 톡톡. 냉장 2일 안에 먹기!</p></div>
+  </section>
+
+  <footer style="grid-column: 1 / -1">
+    <a href="단호박푸딩_레시피.md">원본 레시피(md)</a> ·
+    <a href="index.html">소개 페이지</a>
+  </footer>
+</div>
+
+<script>
+  const steps = [
+    { title: "단호박 손질하기", time: "5분",
+      text: "찜기에 물 500ml를 붓고 센불에 올려 끓이기 시작해요. 단호박은 반으로 갈라 씨를 긁어내고, 껍질을 벗겨 2cm 크기로 깍둑썰기!",
+      tags: "#손질 #깍둑썰기", likes: 128, comment: ["칼조심", "단호박 단단하니까 전자레인지 2분 돌리면 썰기 쉬워요"] },
+    { title: "젤라틴 불리기", time: "5분",
+      text: "작은 그릇에 물 3큰술 → 젤라틴 가루 8g을 골고루 솔솔. 젓지 말고 5분 그대로 두면 물을 쏙 머금어요.",
+      tags: "#젤라틴 #젓지마세요", likes: 96, comment: ["처음해봄", "젓지 않는 게 포인트였네요"] },
+    { title: "단호박 찌기", time: "12분",
+      text: "김이 오른 찜기에 단호박을 넣고 뚜껑 덮고 중불에서 12분. 젓가락이 힘없이 쑥 들어가면 완성!",
+      tags: "#찜기 #젓가락테스트", likes: 154, comment: ["홈쿡러", "김 모락모락 비주얼 미쳤다"] },
+    { title: "우유 데우기", time: "3~4분",
+      text: "단호박 찌는 동안 냄비에 우유 200ml + 생크림 100ml + 설탕 2큰술. 약불에서 저어 설탕을 녹이고, 가장자리가 보글보글하면 바로 불 OFF. 넘치지 않게 주의!",
+      tags: "#약불 #끓이지않기", likes: 87, comment: ["멀티태스킹", "찌는 동안 하니까 시간 절약 굿"] },
+    { title: "젤라틴 녹이기", time: "1분",
+      text: "불 끈 우유에 불린 젤라틴 투하! 1분간 저어서 완전히 녹여요. 바닥에 알갱이가 남으면 안 돼요.",
+      tags: "#알갱이없이", likes: 73, comment: ["디저트초보", "이 단계 제일 쉬움 ㅋㅋ"] },
+    { title: "단호박 갈기", time: "3분",
+      text: "찐 단호박을 뜨거울 때 우유 냄비에 넣고 핸드블렌더로 3분간 곱게 윙~ 블렌더가 없으면 포크로 으깬 뒤 고운 체에 내려 섞어요.",
+      tags: "#핸드블렌더 #부드러움최고", likes: 201, comment: ["질감덕후", "체에 한 번 더 내리면 진짜 실크 같아요"] },
+    { title: "컵에 담아 굳히기", time: "냉장 4시간",
+      text: "푸딩액을 컵 2개에 나눠 붓고, 표면 거품은 숟가락으로 걷어내요. 한 김 식혀 랩 씌우고 냉장고에서 4시간 이상. 컵을 살짝 흔들어 한 덩어리로 움직이면 완성 🎉",
+      tags: "#완성 #홈카페 #단호박푸딩", likes: 342, comment: ["기다림의미학", "4시간이 제일 길었다…"] }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const track = $("track"), dots = $("dots");
+  const liked = steps.map(() => false);
+  let current = 0;
+
+  // 슬라이드와 점 만들기
+  steps.forEach((s, i) => {
+    const slide = document.createElement("div");
+    slide.className = "slide";
+    slide.innerHTML = `
+      <img src="레시피_단계이미지/단호박푸딩/step${i + 1}.jpg" alt="${i + 1}단계 ${s.title}" ${i ? 'loading="lazy"' : ""}>
+      <span class="label">${i + 1}단계 · ${s.title}</span>
+      <div class="pop">❤</div>`;
+    slide.addEventListener("dblclick", () => {
+      liked[i] = true; render();
+      const pop = slide.querySelector(".pop");
+      pop.classList.remove("show"); void pop.offsetWidth; pop.classList.add("show");
+    });
+    track.appendChild(slide);
+
+    const dot = document.createElement("button");
+    dot.setAttribute("role", "tab");
+    dot.setAttribute("aria-label", `${i + 1}단계로 이동`);
+    dot.addEventListener("click", () => go(i));
+    dots.appendChild(dot);
+  });
+
+  function go(i) {
+    i = Math.max(0, Math.min(steps.length - 1, i));
+    track.scrollTo({ left: i * track.clientWidth });
+  }
+
+  function render() {
+    const s = steps[current], n = current + 1, total = steps.length;
+    $("badge").textContent = `STEP ${n}/${total}`;
+    $("counter").textContent = `${n}/${total}`;
+    $("time").textContent = `⏱ ${s.time}`;
+    $("title").textContent = `${n}단계 · ${s.title}`;
+    $("text").textContent = s.text;
+    $("tags").textContent = s.tags;
+    $("comment").innerHTML = `<b>${s.comment[0]}</b>${s.comment[1]}`;
+    $("likes").textContent = s.likes + (liked[current] ? 1 : 0);
+    $("like").classList.toggle("on", liked[current]);
+    $("prev").disabled = current === 0;
+    $("next").disabled = current === total - 1;
+    [...dots.children].forEach((d, i) => {
+      d.classList.toggle("on", i === current);
+      d.setAttribute("aria-selected", i === current);
+    });
+  }
+
+  // 스크롤 위치로 현재 단계 계산 (손가락으로 넘겨도 맞춰짐)
+  let raf;
+  track.addEventListener("scroll", () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i !== current) { current = i; render(); }
+    });
+  }, { passive: true });
+
+  // 화면 크기가 바뀌면 보던 단계 유지
+  window.addEventListener("resize", () => {
+    track.style.scrollBehavior = "auto";
+    track.scrollLeft = current * track.clientWidth;
+    track.style.scrollBehavior = "";
+  });
+
+  $("prev").addEventListener("click", () => go(current - 1));
+  $("next").addEventListener("click", () => go(current + 1));
+  document.addEventListener("keydown", e => {
+    if (e.target.closest?.("input, textarea")) return;
+    if (e.key === "ArrowRight") go(current + 1);
+    if (e.key === "ArrowLeft") go(current - 1);
+  });
+
+  // 마우스로 끌어서 넘기기 (PC)
+  let dragX = null, startLeft = 0, moved = false;
+  track.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse") return;
+    dragX = e.clientX; startLeft = track.scrollLeft; moved = false;
+    track.style.scrollSnapType = "none"; track.style.scrollBehavior = "auto";
+  });
+  window.addEventListener("pointermove", e => {
+    if (dragX === null) return;
+    const dx = e.clientX - dragX;
+    if (Math.abs(dx) > 4) moved = true;
+    track.scrollLeft = startLeft - dx;
+  });
+  window.addEventListener("pointerup", e => {
+    if (dragX === null) return;
+    const dx = e.clientX - dragX;
+    dragX = null;
+    track.style.scrollSnapType = ""; track.style.scrollBehavior = "";
+    const base = Math.round(startLeft / track.clientWidth);
+    go(Math.abs(dx) > track.clientWidth * 0.15 ? base - Math.sign(dx) : base);
+  });
+  track.addEventListener("click", e => { if (moved) e.preventDefault(); }, true);
+
+  $("like").addEventListener("click", () => { liked[current] = !liked[current]; render(); });
+  $("save").addEventListener("click", e => e.currentTarget.classList.toggle("on"));
+
+  render();
+</script>
+</body>
+</html>

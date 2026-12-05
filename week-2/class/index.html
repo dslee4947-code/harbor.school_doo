@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>단호박 푸딩</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wine: #5a0f1c;       /* 배경: 깊은 와인색 */
+      --wine-dark: #3d0912;
+      --ivory: #f6efe2;      /* 본문 글자 */
+      --gold: #c9a45c;       /* 장식·제목 */
+      --gold-soft: #e3cc94;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 48px 16px;
+      background: radial-gradient(ellipse at top, var(--wine) 0%, var(--wine-dark) 100%) fixed;
+      color: var(--ivory);
+      font-family: "Nanum Myeongjo", "Batang", "AppleMyungjo", serif;
+      line-height: 1.9;
+    }
+    .card {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 48px 40px;
+      border: 1px solid var(--gold);
+      outline: 1px solid rgba(201, 164, 92, 0.35);
+      outline-offset: 6px;
+      text-align: center;
+    }
+    .eyebrow {
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-size: 0.85rem;
+      margin: 0;
+    }
+    h1 {
+      margin: 8px 0 0;
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: var(--gold-soft);
+    }
+    .ornament {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 24px auto;
+      max-width: 260px;
+      color: var(--gold);
+    }
+    .ornament::before, .ornament::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--gold);
+    }
+    .intro { margin: 0 auto 28px; max-width: 480px; }
+    figure { margin: 0 0 28px; }
+    img {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      border: 1px solid var(--gold);
+      background: rgba(0, 0, 0, 0.15);
+    }
+    figcaption {
+      margin-top: 10px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--gold);
+      font-size: 0.95rem;
+    }
+    dl {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin: 0 0 32px;
+    }
+    dl div { padding: 0 22px; }
+    dl div + div { border-left: 1px solid rgba(201, 164, 92, 0.5); }
+    dt {
+      font-family: "Cormorant Garamond", serif;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      color: var(--gold);
+    }
+    dd { margin: 0; font-size: 0.95rem; }
+    .links { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .links a {
+      padding: 10px 22px;
+      border: 1px solid var(--gold);
+      color: var(--gold-soft);
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      font-size: 0.9rem;
+      transition: background 0.3s, color 0.3s;
+    }
+    .links a:hover { background: var(--gold); color: var(--wine-dark); }
+    @media (max-width: 480px) {
+      .card { padding: 36px 20px; }
+      h1 { font-size: 1.9rem; }
+      dl div { padding: 0 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- 제목 -->
+    <p class="eyebrow">Maison Dessert</p>
+    <h1>단호박 푸딩</h1>
+    <div class="ornament">❦</div>
+
+    <!-- 내용 -->
+    <p class="intro">
+      잘 익은 단호박을 우유와 생크림에 곱게 갈아<br>
+      젤라틴으로 부드럽게 굳힌, 오븐 없이 완성하는 디저트.
+    </p>
+
+    <!-- 이미지 -->
+    <figure>
+      <img src="단호박푸딩_AI.jpg" alt="유리컵에 담긴 단호박 푸딩 두 잔">
+      <figcaption>Kabocha Squash Pudding</figcaption>
+    </figure>
+
+    <dl>
+      <div><dt>Serves</dt><dd>2인분</dd></div>
+      <div><dt>Time</dt><dd>30분 + 냉장 4시간</dd></div>
+      <div><dt>Cost</dt><dd>약 4,040원</dd></div>
+    </dl>
+
+    <!-- 링크 -->
+    <nav class="links">
+      <a href="단호박푸딩_레시피.md">전체 레시피</a>
+      <a href="https://github.com/dslee4947-code/harbor.school_doo" target="_blank">GitHub 저장소</a>
+    </nav>
+  </main>
+</body>
+</html>

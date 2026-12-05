@@ -14,4 +14,9 @@ week-1/quests/quest-2/만화/원본_*.png
 week-1/week-1/
 
 # ChatGPT 원본 PNG (week-2, 레시피에는 변환한 JPG를 씀)
-week-2/원본_이미지/
+week-2/class/원본_이미지/
+
+node_modules/
+
+# 로컬 테스트 사본 (저장소에는 넣지 않음)
+test123/

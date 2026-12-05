@@ -5,4 +5,5 @@
   - [퀘스트 2 — 하루 일기를 K-Drama로 각색하기](week-1/quests/quest-2/README.md)
 - Week 2
   - [수업 노트 — fal.ai로 이미지 생성하기](week-2/class/README.md)
-  - [디저트 레시피 — 단호박 푸딩](week-2/단호박푸딩_레시피.md)
+  - [수업 실습 — 단호박 푸딩 레시피](week-2/class/단호박푸딩_레시피.md) · [인스타 스타일 HTML](week-2/class/단호박푸딩_레시피.html) · [소개 페이지](week-2/class/index.html)
+  - [퀘스트 2 — 기안서 결재받기 (스키장 워크숍)](week-2/q2-gian/README.md)

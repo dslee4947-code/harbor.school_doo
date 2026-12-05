@@ -98,7 +98,7 @@ fal에 있는 여러 이미지 모델 중 **품질은 좋고 가격은 낮은** 
 | 고급 | Nano Banana 2 | 약 $0.08 | 품질 상위권 |
 | 고급 | Nano Banana Pro / GPT Image 2 (high) | 약 $0.15~0.21 | 최고 품질, 비쌈 |
 
-**썸네일용 추천 3개**: FLUX.1 [schnell](가격), Z-Image Turbo(가격·속도), Ideogram V3 Turbo(글자 표현)
+**썸네일용 추천 3개**: FLUX.1 [schnell] (가격), Z-Image Turbo(가격·속도), Ideogram V3 Turbo(글자 표현)
 
 ### 실습 결과
 
