@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c0f18">
+<title>남아 있을 걸 그랬나 | 시리즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1d29;
+    --bg-deep: #0c0f18;
+    --surface: #252833;
+    --surface-2: #31343e;
+    --text: #f9f9f9;
+    --muted: #cacaca;
+    --dim: #8f9099;
+    --accent: #0072d2;
+    --accent-2: #0483ee;
+    --sans: "Avenir Next", "Noto Sans KR", system-ui, sans-serif;
+    --serif: "Noto Serif KR", serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans); color: var(--text); line-height: 1.6;
+    background: radial-gradient(ellipse at top, #1f2438 0%, var(--bg) 40%, var(--bg-deep) 100%) fixed;
+    min-height: 100vh;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  button { font-family: inherit; color: inherit; cursor: pointer; }
+
+  /* ---------- 상단 내비 ---------- */
+  header.top {
+    position: fixed; inset: 0 0 auto 0; z-index: 50; height: 72px;
+    display: flex; align-items: center; gap: 40px; padding: 0 36px;
+    transition: background .3s;
+  }
+  header.top.solid { background: var(--bg-deep); }
+  .brand { font-family: var(--serif); font-weight: 900; font-size: 19px; letter-spacing: -.01em; white-space: nowrap; }
+  .brand span { color: #7fb8ff; }
+  .menu { display: flex; gap: 30px; list-style: none; font-size: 13px; font-weight: 700; letter-spacing: .12em; }
+  .menu a { position: relative; display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+  .menu a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; border-radius: 2px;
+    background: var(--text); transform: scaleX(0); transform-origin: left; transition: transform .25s cubic-bezier(.25,.46,.45,.94);
+  }
+  .menu a:hover::after { transform: scaleX(1); }
+  .menu svg { width: 18px; height: 18px; fill: currentColor; }
+  .profile {
+    margin-left: auto; width: 40px; height: 40px; border-radius: 50%;
+    background: url("만화/panel5.jpg") 5% 40% / 400% no-repeat; border: 2px solid var(--text);
+  }
+
+  /* ---------- 히어로 (작품 상세) ---------- */
+  .hero { position: relative; min-height: 92vh; display: flex; align-items: flex-end; padding: 0 36px 56px; }
+  .backdrop {
+    position: fixed; inset: 0; z-index: -1; height: 100vh;
+    /* 메인_포스터.jpg가 있으면 위 레이어가 덮고, 없으면 S#5 스틸컷이 배경이 된다 */
+    background:
+      url("포스터/메인_포스터.jpg") center 25% / cover no-repeat,
+      url("만화/panel5.jpg") 70% 35% / cover no-repeat;
+    transition: opacity .2s;
+  }
+  .backdrop::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(to right, rgba(12,15,24,.95) 0%, rgba(12,15,24,.7) 35%, rgba(12,15,24,0) 70%),
+      linear-gradient(to top, var(--bg) 0%, rgba(26,29,41,.2) 40%, rgba(26,29,41,0) 70%);
+  }
+  .hero-info { max-width: 640px; }
+  .original { font-size: 12px; font-weight: 700; letter-spacing: .3em; color: #7fb8ff; }
+  .title-logo {
+    margin-top: 10px; font-family: var(--serif); font-weight: 900; line-height: 1.05;
+    font-size: clamp(48px, 7vw, 92px); letter-spacing: -.03em;
+    text-shadow: 0 4px 30px rgba(0,0,0,.6);
+  }
+  .meta { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 15px; color: var(--muted); }
+  .meta .rating { border: 1px solid var(--muted); border-radius: 4px; padding: 0 6px; font-size: 13px; font-weight: 700; }
+  .meta .dot::before { content: "•"; }
+  .genres { margin-top: 6px; font-size: 15px; color: var(--muted); }
+  .actions { margin-top: 26px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .play {
+    display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 28px;
+    border-radius: 6px; border: 0; background: var(--text); color: #0c0f18;
+    font-size: 15px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+    transition: background .2s;
+  }
+  .play:hover { background: #c6c6c6; }
+  .play svg { width: 26px; height: 26px; fill: currentColor; }
+  .trailer {
+    display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 26px;
+    border-radius: 6px; border: 1px solid var(--text); background: rgba(0,0,0,.35);
+    font-size: 15px; font-weight: 700; letter-spacing: .15em;
+    transition: background .2s;
+  }
+  .trailer:hover { background: rgba(249,249,249,.18); }
+  .circle {
+    width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+    border: 2px solid var(--text); background: rgba(0,0,0,.6); font-size: 24px; line-height: 1;
+    transition: background .2s, transform .2s;
+  }
+  .circle:hover { background: rgba(249,249,249,.18); }
+  .circle.on { background: var(--text); color: #0c0f18; }
+  .logline { margin-top: 24px; font-size: 17px; line-height: 1.7; color: var(--text); }
+  .logline small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .2em; color: var(--dim); margin-bottom: 4px; }
+
+  /* ---------- 탭 ---------- */
+  main { position: relative; background: linear-gradient(to bottom, rgba(26,29,41,0), var(--bg) 120px); }
+  .tabs {
+    position: sticky; top: 72px; z-index: 20; display: flex; gap: 36px; padding: 18px 36px 0;
+    border-bottom: 1px solid rgba(249,249,249,.15);
+    background: linear-gradient(to bottom, var(--bg) 70%, rgba(26,29,41,.92));
+    overflow-x: auto;
+  }
+  .tab {
+    background: none; border: 0; padding: 0 0 14px; position: relative; white-space: nowrap;
+    font-size: 15px; font-weight: 700; letter-spacing: .14em; color: var(--dim); text-transform: uppercase;
+    transition: color .2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab[aria-selected="true"] { color: var(--text); }
+  .tab[aria-selected="true"]::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 2px; background: var(--text);
+  }
+  .panel { padding: 34px 36px 80px; }
+  .panel[hidden] { display: none; }
+  h2 { font-size: 20px; font-weight: 700; margin-bottom: 16px; letter-spacing: .02em; }
+  h2 + .sub { margin-top: -10px; margin-bottom: 18px; color: var(--dim); font-size: 14px; }
+  .block + .block { margin-top: 52px; }
+
+  /* 시즌 선택 */
+  .season {
+    display: inline-flex; align-items: center; gap: 10px; margin-bottom: 22px;
+    padding: 8px 16px; border-radius: 4px; background: var(--surface-2); font-size: 15px; font-weight: 700; border: 0;
+  }
+
+  /* ---------- 카드 (호버 시 흰 테두리 + 확대) ---------- */
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(280px, 1fr); gap: 22px; overflow-x: auto; padding: 8px 4px 18px; scroll-snap-type: x mandatory; }
+  .row::-webkit-scrollbar { height: 6px; }
+  .row::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 3px; }
+  .tile {
+    position: relative; border-radius: 10px; overflow: hidden; scroll-snap-align: start;
+    background: var(--surface);
+    box-shadow: rgba(0,0,0,.69) 0 26px 30px -10px, rgba(0,0,0,.73) 0 16px 10px -10px;
+    border: 3px solid rgba(249,249,249,.1);
+    transition: transform .25s cubic-bezier(.25,.46,.45,.94), border-color .25s, box-shadow .25s;
+  }
+  .tile:hover {
+    transform: scale(1.05); border-color: rgba(249,249,249,.8);
+    box-shadow: rgba(0,0,0,.8) 0 40px 58px -16px, rgba(0,0,0,.72) 0 30px 22px -10px;
+  }
+
+  /* 에피소드 카드 */
+  .ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px 22px; }
+  .ep .thumb { position: relative; aspect-ratio: 16/9; }
+  .ep .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .ep .thumb .playmini {
+    position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity .25s;
+    background: rgba(0,0,0,.35);
+  }
+  .ep .thumb .playmini span { width: 52px; height: 52px; border-radius: 50%; border: 2px solid #fff; display: grid; place-items: center; background: rgba(0,0,0,.5); font-size: 20px; padding-left: 4px; }
+  .ep:hover .playmini { opacity: 1; }
+  .ep .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(249,249,249,.25); }
+  .ep .progress i { display: block; height: 100%; width: 38%; background: var(--accent-2); }
+  .ep-text { padding: 12px 4px 0; }
+  .ep-text h3 { font-size: 16px; font-weight: 700; }
+  .ep-text .len { font-size: 13px; color: var(--dim); margin: 2px 0 6px; }
+  .ep-text p { font-size: 14px; color: var(--muted); line-height: 1.65; }
+  .ep-item { cursor: pointer; }
+  .ep-item.locked { cursor: default; }
+  .ep-item.locked .thumb img { filter: grayscale(.6) brightness(.45); }
+  .ep-item.locked .badge {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    padding: 6px 14px; border-radius: 4px; background: rgba(12,15,24,.85); font-size: 13px; font-weight: 700; letter-spacing: .12em;
+  }
+
+  /* 장면별 줄거리 */
+  .scene-row .tile { cursor: pointer; }
+  .scene-row .tile img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+  .scene-row .cap { padding: 12px 16px 16px; }
+  .scene-row .cap b { display: block; font-size: 12px; color: #7fb8ff; letter-spacing: .14em; }
+  .scene-row .cap h4 { font-size: 16px; margin: 2px 0 6px; }
+  .scene-row .cap p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .scene-row .flash img { filter: grayscale(.7) brightness(1.05); }
+
+  /* 장면 상세 (선택한 장면) */
+  .scene-detail {
+    margin-top: 22px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 34px; align-items: start;
+    background: var(--surface); border-radius: 12px; padding: 26px;
+  }
+  .scene-detail[hidden] { display: none; }
+  .scene-detail.flash img { filter: grayscale(.7); }
+  button.tile { padding: 0; text-align: left; font: inherit; color: inherit; }
+  .scene-detail img { width: 100%; border-radius: 8px; aspect-ratio: 16/10; object-fit: cover; }
+  .scene-detail .where { font-size: 13px; color: var(--dim); }
+  .scene-detail h3 { font-size: 22px; margin: 4px 0 10px; }
+  .scene-detail .desc { color: var(--muted); font-size: 15px; }
+  .line-box { margin-top: 14px; padding: 12px 16px; border-left: 3px solid var(--text); background: rgba(249,249,249,.05); border-radius: 0 6px 6px 0; }
+  .line-box b { display: block; font-size: 12px; color: var(--dim); letter-spacing: .1em; }
+  .line-box.narr { border-left-color: #7fb8ff; font-style: italic; }
+  .scene-detail .ost { margin-top: 14px; font-size: 13px; color: var(--dim); }
+
+  /* ---------- 등장인물 ---------- */
+  .cast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 26px; }
+  .person { text-align: center; padding: 26px 20px 24px; }
+  .avatar {
+    width: 132px; height: 132px; margin: 0 auto; border-radius: 50%; overflow: hidden;
+    border: 3px solid transparent; transition: border-color .25s;
+  }
+  .person:hover .avatar { border-color: var(--text); }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .person h3 { margin-top: 14px; font-size: 19px; }
+  .person .role { font-size: 13px; color: #7fb8ff; letter-spacing: .08em; }
+  .person p { margin-top: 10px; font-size: 14px; color: var(--muted); line-height: 1.65; }
+  .person q { display: block; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(249,249,249,.1); font-size: 14px; color: var(--text); }
+
+  /* ---------- 명대사 ---------- */
+  .quote-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .quote { padding: 28px 28px 24px; }
+  .quote.big { grid-column: span 2; background: linear-gradient(120deg, #1b3a6b, #252833 70%); }
+  .quote p { font-family: var(--serif); font-weight: 900; font-size: 20px; line-height: 1.6; }
+  .quote.big p { font-size: clamp(20px, 2.4vw, 28px); }
+  .quote cite { display: block; margin-top: 14px; font-style: normal; font-size: 13px; color: var(--dim); letter-spacing: .06em; }
+
+  /* ---------- 부가 영상 ---------- */
+  .extra-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
+  .extra img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+  .extra .cap { padding: 12px 16px 16px; }
+  .extra .cap b { font-size: 15px; }
+  .extra .cap p { font-size: 13px; color: var(--dim); }
+  .tracks { list-style: none; background: var(--surface); border-radius: 12px; overflow: hidden; }
+  .tracks li { display: grid; grid-template-columns: 40px 1fr auto; gap: 16px; align-items: center; padding: 16px 22px; border-bottom: 1px solid rgba(249,249,249,.06); transition: background .2s; }
+  .tracks li:last-child { border-bottom: 0; }
+  .tracks li:hover { background: var(--surface-2); }
+  .tracks .n { color: var(--dim); font-weight: 700; }
+  .tracks .t b { display: block; font-size: 15px; }
+  .tracks .t span { font-size: 13px; color: var(--dim); }
+  .tracks .s { font-size: 12px; color: var(--dim); letter-spacing: .1em; }
+  .teaser {
+    position: relative; border-radius: 12px; overflow: hidden; min-height: 320px; display: grid; align-items: end;
+    background: url("만화/panel6.jpg") center 30% / cover no-repeat;
+  }
+  .teaser::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(12,15,24,.95), rgba(12,15,24,.4)); }
+  .teaser > div { position: relative; padding: 34px; max-width: 560px; }
+  .teaser .tag { font-size: 12px; font-weight: 700; letter-spacing: .2em; color: #7fb8ff; }
+  .teaser h3 { font-family: var(--serif); font-weight: 900; font-size: 30px; margin: 6px 0 12px; }
+  .teaser p { font-size: 16px; line-height: 1.9; color: var(--muted); }
+  .teaser p strong { color: var(--text); }
+
+  /* ---------- 상세 정보 ---------- */
+  .details { display: grid; grid-template-columns: 260px 1fr 300px; gap: 44px; align-items: start; }
+  .poster-card { aspect-ratio: 2/3; border-radius: 10px; overflow: hidden;
+    background:
+      url("포스터/메인_포스터.jpg") center / cover no-repeat,
+      url("만화/panel5.jpg") 62% 50% / cover no-repeat;
+    position: relative;
+  }
+  .poster-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(12,15,24,.7), transparent 35%, transparent 65%, rgba(12,15,24,.9)); }
+  .poster-card .pt { position: absolute; z-index: 2; left: 0; right: 0; top: 20px; text-align: center; font-family: var(--serif); font-weight: 900; font-size: 26px; line-height: 1.15; }
+  .poster-card .pb { position: absolute; z-index: 2; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 12px; color: var(--muted); }
+  .details h3 { font-size: 22px; margin-bottom: 12px; }
+  .details .intent p { color: var(--muted); font-size: 15px; line-height: 1.85; }
+  .details .intent p + p { margin-top: 12px; }
+  .details .intent .pull { margin-top: 18px; color: var(--text); font-family: var(--serif); font-weight: 900; font-size: 19px; }
+  .facts dt { font-size: 13px; color: var(--dim); margin-top: 16px; }
+  .facts dt:first-child { margin-top: 0; }
+  .facts dd { font-size: 15px; }
+
+  footer { padding: 40px 36px 60px; border-top: 1px solid rgba(249,249,249,.1); font-size: 13px; color: var(--dim); line-height: 1.9; }
+
+  /* 라이트박스 */
+  .lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(12,15,24,.95); display: none; place-items: center; padding: 5vw; cursor: zoom-out; }
+  .lightbox.open { display: grid; }
+  .lightbox img { max-height: 84vh; width: auto; border-radius: 8px; }
+  .lightbox p { margin-top: 12px; text-align: center; color: var(--muted); }
+
+  @media (max-width: 1000px) {
+    .menu { display: none; }
+    .details { grid-template-columns: 220px 1fr; }
+    .details .facts { grid-column: span 2; }
+    .scene-detail { grid-template-columns: 1fr; }
+  }
+  /* ---------- 휴대폰 (앱 화면처럼) ---------- */
+  @media (max-width: 640px) {
+    header.top { height: 56px; padding: 0 16px; padding-top: env(safe-area-inset-top); background: linear-gradient(to bottom, rgba(12,15,24,.85), rgba(12,15,24,0)); }
+    .brand { font-size: 17px; }
+    .profile { width: 32px; height: 32px; }
+
+    /* 포스터는 화면 위쪽, 정보는 그 아래 가운데 정렬 */
+    .backdrop { position: absolute; height: 64vh; min-height: 420px; background-position: center 20%, 64% 35%; }
+    .backdrop::after { background: linear-gradient(to top, var(--bg) 2%, rgba(26,29,41,.55) 35%, rgba(26,29,41,0) 65%), linear-gradient(to bottom, rgba(12,15,24,.5), rgba(12,15,24,0) 25%); }
+    .hero { min-height: 0; padding: max(40vh, 280px) 16px 28px; text-align: center; justify-content: center; }
+    .hero-info { max-width: none; }
+    .original { font-size: 11px; }
+    .title-logo { font-size: 44px; }
+    .meta { justify-content: center; margin-top: 14px; font-size: 13px; }
+    .genres { font-size: 13px; }
+    .actions { display: grid; grid-template-columns: 1fr 48px 48px; gap: 10px; margin-top: 20px; }
+    .play { grid-column: 1 / -1; justify-content: center; height: 50px; font-size: 14px; }
+    .trailer { justify-content: center; height: 48px; font-size: 14px; }
+    .circle { width: 48px; height: 48px; }
+    .logline { margin-top: 20px; font-size: 15px; text-align: left; }
+
+    /* 탭: 옆으로 밀어서 보기, 오른쪽 끝이 흐려져 더 있음을 알려 줌 */
+    .tabs { top: 56px; gap: 22px; padding: 14px 16px 0; scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { font-size: 13px; letter-spacing: .08em; padding-bottom: 12px; }
+    .panel { padding: 24px 16px 56px; }
+    h2 { font-size: 18px; }
+    .block + .block { margin-top: 40px; }
+
+    /* 에피소드: 썸네일 왼쪽, 제목 오른쪽, 설명은 아래 */
+    .ep-grid { grid-template-columns: 1fr; gap: 18px; }
+    .ep { display: grid; grid-template-columns: 136px 1fr; gap: 0 12px; padding: 10px; }
+    .ep .thumb { border-radius: 6px; overflow: hidden; }
+    .ep .playmini { opacity: 1; background: rgba(0,0,0,.15); }
+    .ep .thumb .playmini span { width: 36px; height: 36px; font-size: 14px; }
+    .ep-text { display: contents; }
+    .ep-text h3 { grid-column: 2; grid-row: 1; align-self: center; font-size: 15px; }
+    .ep-text .len { grid-column: 2; grid-row: 1; align-self: end; margin: 0; }
+    .ep-text p:not(.len) { grid-column: 1 / -1; margin-top: 10px; font-size: 13px; }
+    .ep-item.locked .badge { font-size: 11px; padding: 4px 8px; }
+
+    /* 장면 카드: 옆으로 넘기는 캐러셀 */
+    .row { grid-auto-columns: 72%; gap: 12px; margin: 0 -16px; padding: 6px 16px 14px; scroll-padding: 0 16px; }
+    .scene-detail { padding: 16px; gap: 16px; margin-top: 14px; }
+    .scene-detail h3 { font-size: 19px; }
+    .scene-detail .desc { font-size: 14px; }
+    .line-box { font-size: 14px; }
+
+    /* 등장인물: 사진 왼쪽, 글 오른쪽 */
+    .cast-grid { grid-template-columns: 1fr; gap: 14px; }
+    .person { display: grid; grid-template-columns: 76px 1fr; gap: 0 14px; text-align: left; padding: 16px; }
+    .avatar { width: 76px; height: 76px; grid-row: span 2; border-color: rgba(249,249,249,.2); }
+    .person h3 { margin-top: 6px; font-size: 17px; }
+    .person .role { font-size: 12px; }
+    .person p, .person q { grid-column: 1 / -1; font-size: 13px; }
+
+    /* 명대사 */
+    .quote-list { grid-template-columns: 1fr; gap: 14px; }
+    .quote.big { grid-column: auto; }
+    .quote { padding: 22px 20px 18px; }
+    .quote p, .quote.big p { font-size: 17px; }
+
+    /* 부가 영상: 스틸컷 2열 */
+    .teaser { min-height: 260px; }
+    .teaser > div { padding: 22px; }
+    .teaser h3 { font-size: 24px; }
+    .teaser p { font-size: 14px; }
+    .extra-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .extra .cap { padding: 8px 10px 10px; }
+    .extra .cap b { font-size: 12px; display: block; line-height: 1.4; }
+    .extra .cap p { display: none; }
+    .tracks li { grid-template-columns: 28px 1fr; padding: 14px 16px; }
+    .tracks .s { display: none; }
+
+    /* 상세 정보 */
+    .details { grid-template-columns: 1fr; gap: 28px; }
+    .details .facts { grid-column: auto; display: grid; grid-template-columns: 84px 1fr; gap: 8px 12px; }
+    .facts dt, .facts dt:first-child { margin-top: 0; }
+    .facts dd { font-size: 14px; }
+    .poster-card { width: 64%; max-width: 240px; margin: 0 auto; }
+
+    footer { padding: 28px 16px calc(40px + env(safe-area-inset-bottom)); font-size: 12px; }
+    .lightbox { padding: 16px; }
+  }
+
+  /* 터치 화면: 확대 효과 대신 누를 때 살짝 눌리는 느낌 */
+  @media (hover: none) {
+    .tile:hover { transform: none; border-color: rgba(249,249,249,.1); }
+    .tile:active { transform: scale(.98); border-color: rgba(249,249,249,.6); }
+    .person:hover .avatar { border-color: rgba(249,249,249,.2); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="backdrop" id="backdrop" role="img" aria-label="메인 포스터: 비 내리는 골목에서 휴대폰을 든 강팀장"></div>
+
+<header class="top" id="top">
+  <a href="#" class="brand">남아 있을 걸 <span>그랬나</span></a>
+  <ul class="menu">
+    <li><a href="#" data-go="episodes"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>홈</a></li>
+    <li><a href="#" data-go="cast"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg>등장인물</a></li>
+    <li><a href="#" data-go="quotes"><svg viewBox="0 0 24 24"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></svg>명대사</a></li>
+    <li><a href="#" data-go="extras"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zm6 3v6l5-3z"/></svg>부가 영상</a></li>
+    <li><a href="#" data-go="details"><svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg>상세 정보</a></li>
+  </ul>
+  <span class="profile" aria-hidden="true"></span>
+</header>
+
+<!-- 작품 상세 히어로 -->
+<section class="hero">
+  <div class="hero-info">
+    <p class="original">ORIGINAL SERIES</p>
+    <h1 class="title-logo">남아 있을 걸<br>그랬나</h1>
+    <div class="meta">
+      <span>2026</span><span class="rating">15+</span><span class="dot"></span><span>시즌 1</span><span class="dot"></span><span>1화 공개</span>
+    </div>
+    <p class="genres">드라마, 오피스, 미스터리</p>
+    <div class="actions">
+      <button class="play" data-go="episodes"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>1화 보기</button>
+      <button class="trailer" data-go="extras">예고편</button>
+      <button class="circle" id="watch" aria-label="관심 콘텐츠에 추가" title="관심 콘텐츠">+</button>
+      <button class="circle" aria-label="함께 보기" title="함께 보기" style="font-size:18px">👥</button>
+    </div>
+    <p class="logline"><small>LOGLINE</small>회사 얘기만 하고 싶던 팀장이 정말 꺼내고 싶었던 말은, 아무에게도 하지 못한 적자 보고서였다.</p>
+  </div>
+</section>
+
+<main>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" aria-selected="true" data-tab="episodes">에피소드</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="cast">등장인물</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="quotes">명대사</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="extras">예고편 & 부가 영상</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="details">상세 정보</button>
+  </nav>
+
+  <!-- 에피소드 -->
+  <section class="panel" id="episodes" role="tabpanel">
+    <div class="block">
+      <button class="season">시즌 1 ▾</button>
+      <div class="ep-grid">
+        <article class="tile ep ep-item">
+          <div class="thumb">
+            <img src="만화/panel2.jpg" alt="1화 썸네일">
+            <div class="playmini"><span>▶</span></div>
+            <div class="progress"><i></i></div>
+          </div>
+          <div class="ep-text">
+            <h3>1. 양꼬치 불판 위의 속마음</h3>
+            <p class="len">52분</p>
+            <p>친목 도모를 위해 모인 네 사람. 회사 이야기만 하던 강팀장이 술이 몇 잔 돌자 대기업을 나온 걸 후회한다고 털어놓는다. 비 내리는 골목, 그의 휴대폰에는 「보고서」 파일과 '대표님' 번호가 떠 있다.</p>
+          </div>
+        </article>
+        <article class="tile ep ep-item locked">
+          <div class="thumb">
+            <img src="만화/panel6.jpg" alt="2화 썸네일">
+            <span class="badge">공개 예정</span>
+          </div>
+          <div class="ep-text">
+            <h3>2. 대표실 문 앞에서</h3>
+            <p class="len">다음 주 공개</p>
+            <p>말하면 잃을 수도 있다. 말하지 않으면 모두가 잃는다. 굳게 닫힌 대표실 문 앞에 선 강팀장.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>1화 장면별 줄거리</h2>
+      <p class="sub">장면을 누르면 줄거리와 대사를 볼 수 있어요.</p>
+      <div class="row scene-row" id="sceneRow">
+        <button class="tile" data-scene="0"><img src="만화/panel1.jpg" alt="S#1 어색한 건배"><div class="cap"><b>S#1</b><h4>어색한 건배</h4><p>양꼬치 집 / 밤</p></div></button>
+        <button class="tile" data-scene="1"><img src="만화/panel2.jpg" alt="S#2 강팀장의 고백"><div class="cap"><b>S#2</b><h4>강팀장의 고백</h4><p>양꼬치 집 / 밤 (술이 몇 잔 돌고)</p></div></button>
+        <button class="tile flash" data-scene="2"><img src="만화/panel3.jpg" alt="S#3 닫히는 문"><div class="cap"><b>S#3</b><h4>닫히는 문</h4><p>회상 — 어느 대기업의 로비 / 낮</p></div></button>
+        <button class="tile" data-scene="3"><img src="만화/panel4.jpg" alt="S#4 물 한 잔, 술 한 잔"><div class="cap"><b>S#4</b><h4>물 한 잔, 술 한 잔</h4><p>양꼬치 집 / 밤</p></div></button>
+        <button class="tile" data-scene="4"><img src="만화/panel5.jpg" alt="S#5 통화 버튼 위에서 멈춘 엄지"><div class="cap"><b>S#5</b><h4>통화 버튼 위에서 멈춘 엄지</h4><p>양꼬치 집 앞 골목 / 늦은 밤</p></div></button>
+        <button class="tile" data-scene="5"><img src="만화/panel6.jpg" alt="엔딩 누르는지, 마는지"><div class="cap"><b>엔딩</b><h4>누르는지, 마는지</h4><p>비 내리는 골목 → 어두운 복도</p></div></button>
+      </div>
+      <div class="scene-detail" data-detail="0">
+        <img src="만화/panel1.jpg" alt="S#1 어색한 건배">
+        <div><p class="where">S#1 · 양꼬치 집 / 밤</p><h3>어색한 건배</h3><p class="desc">불판 위로 양꼬치가 돌아간다. 건배 직전의 어색한 정적. 강팀장의 잔만 유난히 빨리 비어 있고, 테이블 모서리엔 화면이 엎어진 휴대폰이 놓여 있다.</p><div class="line-box narr"><b>내레이션</b>"오늘은 친목 도모라고 했다. 그런데 강팀장님은 회사 얘기 말고는 할 말이 없어 보였다."</div><div class="line-box "><b>윤실장</b>"아이고, 두 분 다. 회사 얘기보다 우리 서로 좀 친해집시다. 자, 한 잔씩!"</div><p class="ost">♪ OST 〈각자의 불판〉</p></div>
+      </div>
+      <div class="scene-detail" data-detail="1" hidden>
+        <img src="만화/panel2.jpg" alt="S#2 강팀장의 고백">
+        <div><p class="where">S#2 · 양꼬치 집 / 밤 (술이 몇 잔 돌고)</p><h3>강팀장의 고백</h3><p class="desc">빈 소주병이 하나, 둘 늘어난다. 웃음소리가 멀어지고, 강팀장의 숨소리만 또렷해진다. 젓가락 소리가 멎는다.</p><div class="line-box "><b>강팀장</b>"저 사실... 대기업 뛰쳐나온 거, 후회해요."</div><p class="ost">♪ OST 〈돌아보면 거기〉</p></div>
+      </div>
+      <div class="scene-detail flash" data-detail="2" hidden>
+        <img src="만화/panel3.jpg" alt="S#3 닫히는 문">
+        <div><p class="where">S#3 · 회상 — 어느 대기업의 로비 / 낮</p><h3>닫히는 문</h3><p class="desc">채도가 빠진 회상. 젊은 날의 강팀장이 유리문을 나선다. 문 안쪽의 환한 빛이 점점 작아진다.</p><div class="line-box narr"><b>내레이션</b>"그 문 안쪽에서는, 무거운 것을 혼자 들지 않아도 됐을지도 모른다."</div><p class="ost">♪ OST 〈닫히는 문〉</p></div>
+      </div>
+      <div class="scene-detail" data-detail="3" hidden>
+        <img src="만화/panel4.jpg" alt="S#4 물 한 잔, 술 한 잔">
+        <div><p class="where">S#4 · 양꼬치 집 / 밤</p><h3>물 한 잔, 술 한 잔</h3><p class="desc">한팀장은 말없이 물을 한 잔 밀어 주고, 윤실장은 강팀장의 잔을 채운다. 창밖으로 비가 내리기 시작한다.</p><div class="line-box "><b>윤실장</b>"그러지 말고, 우리 얘기를 합시다. 회사 말고요."</div><div class="line-box "><b>강팀장</b>"...그래요. 그럽시다."</div><p class="ost">♪ OST 〈우리 얘기〉</p></div>
+      </div>
+      <div class="scene-detail" data-detail="4" hidden>
+        <img src="만화/panel5.jpg" alt="S#5 통화 버튼 위에서 멈춘 엄지">
+        <div><p class="where">S#5 · 양꼬치 집 앞 골목 / 늦은 밤</p><h3>통화 버튼 위에서 멈춘 엄지</h3><p class="desc">처마 밑에 홀로 선 강팀장. 휴대폰 화면엔 「보고서」 파일 하나, 그리고 '대표님' 번호 위에서 멈춘 엄지손가락. 빗소리만 남는다.</p><div class="line-box "><b>강팀장 (혼잣말)</b>"회사가 적자로 가고 있다고... 말씀드려야 하는데. 말하면, 나는..."</div><div class="line-box narr"><b>내레이션</b>"회사 얘기만 하고 싶었던 사람은, 누군가에게 그 얘기를 꺼낼 용기가 필요했던 것이다."</div><p class="ost">♪ OST 〈버티는 사람들〉</p></div>
+      </div>
+      <div class="scene-detail" data-detail="5" hidden>
+        <img src="만화/panel6.jpg" alt="엔딩 누르는지, 마는지">
+        <div><p class="where">엔딩 · 비 내리는 골목 → 어두운 복도</p><h3>누르는지, 마는지</h3><p class="desc">'대표님' 번호 위, 엄지가 내려갈 듯 떨린다. 가게 안에서 그를 부르는 목소리. 그는 천천히 숨을 들이쉬고, 통화 버튼을 누르는지 마는지 보여 주지 않은 채 화면이 멈춘다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 등장인물 -->
+  <section class="panel" id="cast" role="tabpanel" hidden>
+    <h2>등장인물</h2>
+    <p class="sub">한 테이블, 네 개의 마음. 같은 불판 앞에 앉았지만 원하는 대화는 저마다 달랐다.</p>
+    <div class="cast-grid">
+      <article class="tile person">
+        <div class="avatar"><img src="만화/panel2.jpg" alt="강팀장" style="object-position: 86% 30%"></div>
+        <h3>강팀장</h3><span class="role">영업 1팀장</span>
+        <p>대기업을 나와 직군을 바꿨고, 그 선택을 후회한다. 오늘 밤은 회사 이야기만 하고 싶다. 엎어 둔 휴대폰을 자꾸 뒤집어 본다.</p>
+        <q>그냥 거기 남아 있을 걸 그랬나, 그런 생각이 들어요.</q>
+      </article>
+      <article class="tile person">
+        <div class="avatar"><img src="만화/panel4.jpg" alt="한팀장" style="object-position: 14% 18%"></div>
+        <h3>한팀장</h3><span class="role">영업 2팀장</span>
+        <p>회사 이야기는 이제 그만하고 싶다. 말은 차갑지만 시선은 늘 누군가의 빈 잔에 머문다.</p>
+        <q>팀장님, 오늘만큼은 회사 얘기 좀 그만하면 안 될까요.</q>
+      </article>
+      <article class="tile person">
+        <div class="avatar"><img src="만화/panel4.jpg" alt="윤실장" style="object-position: 52% 20%"></div>
+        <h3>윤실장</h3><span class="role">지원실장</span>
+        <p>회사 이야기보다 서로 친해지고 싶다. 억지로라도 분위기를 띄우지만, 잔을 채우는 손끝은 진심이다.</p>
+        <q>우리 이렇게 앉은 것도 인연인데.</q>
+      </article>
+      <article class="tile person">
+        <div class="avatar"><img src="만화/panel5.jpg" alt="주인공" style="object-position: 4% 40%"></div>
+        <h3>나</h3><span class="role">주인공</span>
+        <p>자리를 지켜보는 사람. 강팀장의 말이 마음에 남아, 그날 밤 아무도 모르는 장면을 보게 된다.</p>
+        <q>어떤 사람은, 혼자서 너무 무거운 것을 들고 버티고 있었다.</q>
+      </article>
+    </div>
+  </section>
+
+  <!-- 명대사 -->
+  <section class="panel" id="quotes" role="tabpanel" hidden>
+    <h2>1화 명대사</h2>
+    <div class="quote-list">
+      <blockquote class="tile quote big">
+        <p>"그때는 더 잘될 줄 알았거든요. 직군까지 바꿨는데... 지금은 그냥 거기 남아 있을 걸 그랬나, 그런 생각이 들어요."</p>
+        <cite>강팀장 · S#2 양꼬치 집</cite>
+      </blockquote>
+      <blockquote class="tile quote">
+        <p>"회사 얘기만 하고 싶었던 건, 사실 회사 얘기가 아니었다."</p>
+        <cite>주인공 내레이션 · S#2</cite>
+      </blockquote>
+      <blockquote class="tile quote">
+        <p>"그러지 말고, 우리 얘기를 합시다. 회사 말고요."</p>
+        <cite>윤실장 · S#4</cite>
+      </blockquote>
+      <blockquote class="tile quote">
+        <p>"팀장님, 오늘만큼은 회사 얘기 좀 그만하면 안 될까요."</p>
+        <cite>한팀장 · S#1</cite>
+      </blockquote>
+      <blockquote class="tile quote">
+        <p>"다들 각자의 자리에서 버티고 있구나 싶었다. 그런데 어떤 사람은, 혼자서 너무 무거운 것을 들고 버티고 있었다."</p>
+        <cite>주인공 내레이션 · S#5</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- 예고편 & 부가 영상 -->
+  <section class="panel" id="extras" role="tabpanel" hidden>
+    <div class="block">
+      <div class="teaser">
+        <div>
+          <span class="tag">2화 예고</span>
+          <h3>대표실 문 앞에서</h3>
+          <p>말하면 잃을 수도 있다.<br>말하지 않으면 모두가 잃는다.<br><strong>다음 화, 대표실 문 앞에서.</strong></p>
+        </div>
+      </div>
+    </div>
+    <div class="block">
+      <h2>스틸컷</h2>
+      <div class="extra-grid" id="stills">
+        <button class="tile extra" data-cap="S#1 어색한 건배"><img src="만화/panel1.jpg" alt="S#1 어색한 건배"><div class="cap"><b>S#1 어색한 건배</b><p>스틸컷</p></div></button>
+        <button class="tile extra" data-cap="S#2 강팀장의 고백"><img src="만화/panel2.jpg" alt="S#2 강팀장의 고백"><div class="cap"><b>S#2 강팀장의 고백</b><p>스틸컷</p></div></button>
+        <button class="tile extra" data-cap="S#3 닫히는 문"><img src="만화/panel3.jpg" alt="S#3 닫히는 문"><div class="cap"><b>S#3 닫히는 문</b><p>스틸컷</p></div></button>
+        <button class="tile extra" data-cap="S#4 물 한 잔, 술 한 잔"><img src="만화/panel4.jpg" alt="S#4 물 한 잔, 술 한 잔"><div class="cap"><b>S#4 물 한 잔, 술 한 잔</b><p>스틸컷</p></div></button>
+        <button class="tile extra" data-cap="S#5 통화 버튼 위에서 멈춘 엄지"><img src="만화/panel5.jpg" alt="S#5 통화 버튼 위에서 멈춘 엄지"><div class="cap"><b>S#5 통화 버튼 위에서 멈춘 엄지</b><p>스틸컷</p></div></button>
+        <button class="tile extra" data-cap="엔딩 누르는지, 마는지"><img src="만화/panel6.jpg" alt="엔딩 누르는지, 마는지"><div class="cap"><b>엔딩 누르는지, 마는지</b><p>스틸컷</p></div></button>
+      </div>
+    </div>
+    <div class="block">
+      <h2>OST</h2>
+      <ol class="tracks">
+        <li><span class="n">01</span><span class="t"><b>각자의 불판</b><span>가볍고 어색한 피아노, 맴도는 멜로디</span></span><span class="s">S#1</span></li>
+        <li><span class="n">02</span><span class="t"><b>돌아보면 거기</b><span>현악 한 줄기가 조용히 깔린다</span></span><span class="s">S#2</span></li>
+        <li><span class="n">03</span><span class="t"><b>닫히는 문</b><span>같은 멜로디의 오르골 버전</span></span><span class="s">S#3</span></li>
+        <li><span class="n">04</span><span class="t"><b>우리 얘기</b><span>어쿠스틱 기타, 천천히 따뜻해진다</span></span><span class="s">S#4</span></li>
+        <li><span class="n">05</span><span class="t"><b>버티는 사람들</b><span>피아노와 현악이 합쳐지며 페이드아웃</span></span><span class="s">S#5</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 상세 정보 -->
+  <section class="panel" id="details" role="tabpanel" hidden>
+    <div class="details">
+      <div class="poster-card" role="img" aria-label="메인 포스터">
+        <div class="pt">남아 있을 걸<br>그랬나</div>
+        <div class="pb">제1화 「양꼬치 불판 위의 속마음」</div>
+      </div>
+      <div class="intent">
+        <h3>기획 의도</h3>
+        <p>한 테이블에 앉은 네 사람. 누군가는 회사 이야기만 하고 싶고, 누군가는 이제 그만하고 싶고, 누군가는 그냥 서로 친해지고 싶다.</p>
+        <p>평범한 회식 자리에서 시작된 이 이야기는, 말하지 못한 것을 혼자 들고 있는 한 사람의 하루를 따라간다. 크게 소리치지 않고, 빈 잔과 엎어 둔 휴대폰과 창밖의 비로 마음을 보여 주는 드라마.</p>
+        <p class="pull">"다들 각자의 자리에서 버티고 있었다."</p>
+      </div>
+      <dl class="facts">
+        <dt>장르</dt><dd>드라마, 오피스, 미스터리</dd>
+        <dt>공개</dt><dd>2026 · 시즌 1 · 1화 공개 (2화 공개 예정)</dd>
+        <dt>관람 등급</dt><dd>15세 이상</dd>
+        <dt>출연</dt><dd>강팀장, 한팀장, 윤실장, 나</dd>
+        <dt>원작</dt><dd>어느 날의 일기 (2026-11-29)</dd>
+        <dt>각색</dt><dd>K-Drama 일기 에이전트</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="스틸컷 크게 보기">
+  <figure><img id="lb-img" alt=""><p id="lb-cap"></p></figure>
+</div>
+
+<footer>
+  이 드라마는 실제 하루를 바탕으로 한 픽션입니다. 등장인물의 이름과 소속은 바꾸었고, 회사의 재무 상황에 관한 내용은 모두 지어낸 설정입니다.<br>
+  스틸컷은 ChatGPT로 그린 6컷 만화이며, 대사는 그림에 넣지 않았습니다. 이 페이지는 수업 과제용 팬 메이드 페이지입니다.
+</footer>
+
+<script>
+  // 장면 카드를 누르면 그 장면의 줄거리·대사를 보여 준다
+  const details = [...document.querySelectorAll('[data-detail]')];
+  document.querySelectorAll('[data-scene]').forEach(card => card.addEventListener('click', () => {
+    details.forEach(d => d.hidden = d.dataset.detail !== card.dataset.scene);
+    details[card.dataset.scene].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }));
+
+  // 스틸컷 크게 보기
+  document.querySelectorAll('#stills .tile').forEach(b => b.addEventListener('click', () => {
+    const img = b.querySelector('img');
+    openLightbox(img.src, b.dataset.cap);
+  }));
+
+  // 탭
+  const tabs = [...document.querySelectorAll('.tab')];
+  function openTab(id) {
+    tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.tab === id));
+    document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== id);
+  }
+  tabs.forEach(t => t.addEventListener('click', () => openTab(t.dataset.tab)));
+  document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', e => {
+    e.preventDefault();
+    openTab(el.dataset.go);
+    document.getElementById('tabs').scrollIntoView({ behavior: 'smooth' });
+  }));
+  document.querySelector('.ep-item:not(.locked)').addEventListener('click', () => {
+    document.getElementById('sceneRow').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // 관심 콘텐츠 토글
+  const watch = document.getElementById('watch');
+  watch.addEventListener('click', () => {
+    const on = watch.classList.toggle('on');
+    watch.textContent = on ? '✓' : '+';
+    watch.setAttribute('aria-label', on ? '관심 콘텐츠에서 빼기' : '관심 콘텐츠에 추가');
+  });
+
+  // 스크롤하면 내비 배경, 배경 이미지 흐려짐
+  const topBar = document.getElementById('top'), bd = document.getElementById('backdrop');
+  addEventListener('scroll', () => {
+    topBar.classList.toggle('solid', scrollY > 40);
+    bd.style.opacity = Math.max(0.25, 1 - scrollY / 700);
+  }, { passive: true });
+
+  // 라이트박스
+  const lb = document.getElementById('lightbox'), lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap');
+  function openLightbox(src, cap) { lbImg.src = src; lbImg.alt = cap; lbCap.textContent = cap; lb.classList.add('open'); }
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+</body>
+</html>
