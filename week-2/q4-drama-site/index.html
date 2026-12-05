@@ -218,6 +218,46 @@
   .person p { margin-top: 10px; font-size: 14px; color: var(--muted); line-height: 1.65; }
   .person q { display: block; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(249,249,249,.1); font-size: 14px; color: var(--text); }
 
+  /* ---------- 뒤집히는 등장인물 카드 ---------- */
+  .flip { perspective: 1200px; cursor: pointer; outline: none; border-radius: 10px; }
+  .flip:focus-visible { box-shadow: 0 0 0 3px #7fb8ff; }
+  .flip-inner {
+    display: grid; height: 100%;
+    transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.1,.2,1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .flip:hover .flip-inner { transform: rotateY(180deg); }
+  }
+  .flip.flipped .flip-inner { transform: rotateY(180deg); }
+  .face {
+    grid-area: 1 / 1; position: relative; border-radius: 10px; overflow: hidden;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    border: 3px solid rgba(249,249,249,.1);
+    box-shadow: rgba(0,0,0,.69) 0 26px 30px -10px, rgba(0,0,0,.73) 0 16px 10px -10px;
+  }
+  .face.front { background: var(--surface); }
+  .secret-chip {
+    position: absolute; top: 12px; right: 12px; padding: 2px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; letter-spacing: .06em; color: #7fb8ff;
+    background: rgba(127,184,255,.12); border: 1px solid rgba(127,184,255,.35);
+  }
+  .face.back {
+    transform: rotateY(180deg);
+    display: flex; flex-direction: column; justify-content: center; gap: 12px;
+    padding: 26px 22px; text-align: left;
+    border-color: rgba(249,249,249,.8);
+    background:
+      radial-gradient(ellipse at 100% 0%, rgba(4,131,238,.35), transparent 60%),
+      linear-gradient(160deg, #1b2a4f, #10142a 70%);
+  }
+  .secret-label { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #ffb4b4; }
+  .face.back h3 { font-size: 20px; }
+  .face.back p { font-size: 14px; color: var(--muted); line-height: 1.75; }
+  .face.back q { display: block; font-family: var(--serif); font-weight: 900; font-size: 16px; line-height: 1.6; padding-left: 12px; border-left: 3px solid #7fb8ff; }
+  .face.back .reveal { font-size: 12px; color: var(--dim); }
+  .flip-hint { display: block; margin-top: 4px; color: #7fb8ff; }
+  @media (hover: none) { .flip-hint { font-size: 0; } .flip-hint::after { content: "카드를 누르면 뒤집히면서 비밀이 보여요."; font-size: 14px; } }
+
   /* ---------- 명대사 ---------- */
   .quote-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
   .quote { padding: 28px 28px 24px; }
@@ -495,31 +535,79 @@
   <!-- 등장인물 -->
   <section class="panel" id="cast" role="tabpanel" hidden>
     <h2>등장인물</h2>
-    <p class="sub">한 테이블, 네 개의 마음. 같은 불판 앞에 앉았지만 원하는 대화는 저마다 달랐다.</p>
+    <p class="sub">한 테이블, 네 개의 마음. 같은 불판 앞에 앉았지만 원하는 대화는 저마다 달랐다. <span class="flip-hint">카드에 마우스를 올리면 뒤집히면서 비밀이 보여요.</span></p>
     <div class="cast-grid">
-      <article class="tile person">
-        <div class="avatar"><img src="만화/panel2.jpg" alt="강팀장" style="object-position: 86% 30%"></div>
-        <h3>강팀장</h3><span class="role">영업 1팀장</span>
-        <p>대기업을 나와 직군을 바꿨고, 그 선택을 후회한다. 오늘 밤은 회사 이야기만 하고 싶다. 엎어 둔 휴대폰을 자꾸 뒤집어 본다.</p>
-        <q>그냥 거기 남아 있을 걸 그랬나, 그런 생각이 들어요.</q>
+      <article class="flip" tabindex="0" aria-label="강팀장 카드, 뒤집으면 비밀이 보입니다">
+        <div class="flip-inner">
+          <div class="face front person">
+            <span class="secret-chip" aria-hidden="true">비밀 ↻</span>
+            <div class="avatar"><img src="만화/panel2.jpg" alt="강팀장" style="object-position: 86% 30%"></div>
+            <h3>강팀장</h3><span class="role">영업 1팀장</span>
+            <p>대기업을 나와 직군을 바꿨고, 그 선택을 후회한다. 오늘 밤은 회사 이야기만 하고 싶다. 엎어 둔 휴대폰을 자꾸 뒤집어 본다.</p>
+            <q>그냥 거기 남아 있을 걸 그랬나, 그런 생각이 들어요.</q>
+          </div>
+          <div class="face back">
+            <span class="secret-label">🔒 SECRET · 스포일러 주의</span>
+            <h3>강팀장의 비밀</h3>
+            <p>회사가 적자로 가고 있다는 걸 혼자 알고 있다. 엎어 둔 휴대폰 속에는 「보고서」 파일, 그리고 엄지가 멈춘 '대표님' 번호.</p>
+            <q>말씀드려야 하는데. 말하면, 나는...</q>
+            <span class="reveal">S#5에서 밝혀짐</span>
+          </div>
+        </div>
       </article>
-      <article class="tile person">
-        <div class="avatar"><img src="만화/panel4.jpg" alt="한팀장" style="object-position: 14% 18%"></div>
-        <h3>한팀장</h3><span class="role">영업 2팀장</span>
-        <p>회사 이야기는 이제 그만하고 싶다. 말은 차갑지만 시선은 늘 누군가의 빈 잔에 머문다.</p>
-        <q>팀장님, 오늘만큼은 회사 얘기 좀 그만하면 안 될까요.</q>
+      <article class="flip" tabindex="0" aria-label="한팀장 카드, 뒤집으면 비밀이 보입니다">
+        <div class="flip-inner">
+          <div class="face front person">
+            <span class="secret-chip" aria-hidden="true">비밀 ↻</span>
+            <div class="avatar"><img src="만화/panel4.jpg" alt="한팀장" style="object-position: 14% 18%"></div>
+            <h3>한팀장</h3><span class="role">영업 2팀장</span>
+            <p>회사 이야기는 이제 그만하고 싶다. 말은 차갑지만 시선은 늘 누군가의 빈 잔에 머문다.</p>
+            <q>팀장님, 오늘만큼은 회사 얘기 좀 그만하면 안 될까요.</q>
+          </div>
+          <div class="face back">
+            <span class="secret-label">🔒 SECRET · 스포일러 주의</span>
+            <h3>한팀장의 비밀</h3>
+            <p>차갑게 대화를 끊었지만, 강팀장의 빈 잔을 가장 먼저 본 사람. 아무 말 없이 물 한 잔을 밀어 준 것도 한팀장이었다.</p>
+            <q>그래도 오늘은 회사 얘기는 그만하죠.</q>
+            <span class="reveal">S#4에서 밝혀짐</span>
+          </div>
+        </div>
       </article>
-      <article class="tile person">
-        <div class="avatar"><img src="만화/panel4.jpg" alt="윤실장" style="object-position: 52% 20%"></div>
-        <h3>윤실장</h3><span class="role">지원실장</span>
-        <p>회사 이야기보다 서로 친해지고 싶다. 억지로라도 분위기를 띄우지만, 잔을 채우는 손끝은 진심이다.</p>
-        <q>우리 이렇게 앉은 것도 인연인데.</q>
+      <article class="flip" tabindex="0" aria-label="윤실장 카드, 뒤집으면 비밀이 보입니다">
+        <div class="flip-inner">
+          <div class="face front person">
+            <span class="secret-chip" aria-hidden="true">비밀 ↻</span>
+            <div class="avatar"><img src="만화/panel4.jpg" alt="윤실장" style="object-position: 52% 20%"></div>
+            <h3>윤실장</h3><span class="role">지원실장</span>
+            <p>회사 이야기보다 서로 친해지고 싶다. 억지로라도 분위기를 띄우지만, 잔을 채우는 손끝은 진심이다.</p>
+            <q>우리 이렇게 앉은 것도 인연인데.</q>
+          </div>
+          <div class="face back">
+            <span class="secret-label">🔒 SECRET · 스포일러 주의</span>
+            <h3>윤실장의 비밀</h3>
+            <p>억지로 띄운 웃음 뒤에서 누구보다 진심이었다. 골목에 홀로 나간 강팀장을 가게 안에서 끝까지 부른 목소리도 윤실장이었다.</p>
+            <q>그러지 말고, 우리 얘기를 합시다.</q>
+            <span class="reveal">S#4 · S#5에서 밝혀짐</span>
+          </div>
+        </div>
       </article>
-      <article class="tile person">
-        <div class="avatar"><img src="만화/panel5.jpg" alt="주인공" style="object-position: 4% 40%"></div>
-        <h3>나</h3><span class="role">주인공</span>
-        <p>자리를 지켜보는 사람. 강팀장의 말이 마음에 남아, 그날 밤 아무도 모르는 장면을 보게 된다.</p>
-        <q>어떤 사람은, 혼자서 너무 무거운 것을 들고 버티고 있었다.</q>
+      <article class="flip" tabindex="0" aria-label="나 카드, 뒤집으면 비밀이 보입니다">
+        <div class="flip-inner">
+          <div class="face front person">
+            <span class="secret-chip" aria-hidden="true">비밀 ↻</span>
+            <div class="avatar"><img src="만화/panel5.jpg" alt="나" style="object-position: 4% 40%"></div>
+            <h3>나</h3><span class="role">주인공</span>
+            <p>자리를 지켜보는 사람. 강팀장의 말이 마음에 남아, 그날 밤 아무도 모르는 장면을 보게 된다.</p>
+            <q>어떤 사람은, 혼자서 너무 무거운 것을 들고 버티고 있었다.</q>
+          </div>
+          <div class="face back">
+            <span class="secret-label">🔒 SECRET · 스포일러 주의</span>
+            <h3>나의 비밀</h3>
+            <p>그날 밤 골목에서 강팀장의 휴대폰 화면을 봤다. 그리고 숨을 멈춘 채 한 걸음 물러서, 모르는 척 우산을 폈다.</p>
+            <q>회사 얘기만 하고 싶었던 건, 사실 회사 얘기가 아니었다.</q>
+            <span class="reveal">S#5에서 밝혀짐</span>
+          </div>
+        </div>
       </article>
     </div>
   </section>
@@ -632,6 +720,16 @@
     const img = b.querySelector('img');
     openLightbox(img.src, b.dataset.cap);
   }));
+
+  // 등장인물 카드 뒤집기: 마우스는 올리면(CSS), 터치는 누르면, 키보드는 Enter·Space.
+  // 마우스가 카드를 떠나면 다시 앞면으로 돌아온다.
+  document.querySelectorAll('.flip').forEach(card => {
+    card.addEventListener('click', () => card.classList.toggle('flipped'));
+    card.addEventListener('mouseleave', () => card.classList.remove('flipped'));
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.classList.toggle('flipped'); }
+    });
+  });
 
   // 탭
   const tabs = [...document.querySelectorAll('.tab')];
