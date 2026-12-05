@@ -2,12 +2,12 @@
 .omc/
 
 # ChatGPT 원본 PNG (레시피에는 변환한 JPG를 씀)
-week-1/quests/quest-1/곰탕_단계이미지/
-week-1/quests/quest-1/미역국_단계이미지/
-week-1/quests/quest-1/오일파스타_단계이미지/
+TM/week1/quest-1/곰탕_단계이미지/
+TM/week1/quest-1/미역국_단계이미지/
+TM/week1/quest-1/오일파스타_단계이미지/
 
 # ChatGPT 만화 원본 PNG (변환한 JPG를 씀)
-week-1/quests/quest-2/만화/원본_*.png
+TM/week1/quest-2/만화/원본_*.png
 
 # 로컬 백업 (week-1.zip과 그 압축을 푼 사본, 저장소에는 넣지 않음)
 *.zip
@@ -20,3 +20,6 @@ node_modules/
 
 # 로컬 테스트 사본 (저장소에는 넣지 않음)
 test123/
+
+# 수업 제출용 저장소 (따로 관리)
+TM/
