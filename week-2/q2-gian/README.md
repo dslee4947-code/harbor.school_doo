@@ -1,6 +1,6 @@
 # 퀘스트 2 — 기안문 결재받기
 
-[퀘스트 1](../quests/quest-1/)에서 만든 "스키장 워크숍 추진 기안서"를 에이전트에게 결재권자 역할을 맡겨 심사받았습니다. 에이전트는 예산과 안전에 깐깐한 대표이사 역할을 했습니다. 두 번 반려된 뒤 세 번째 상신에서 결재를 받았습니다.
+Claude Code와 함께 만든 "스키장 워크숍 추진 기안서"를 에이전트에게 결재권자 역할을 맡겨 심사받았습니다. 에이전트는 예산과 안전에 깐깐한 대표이사 역할을 했습니다. 두 번 반려된 뒤 세 번째 상신에서 결재를 받았습니다.
 
 ## 포인트 획득 근거
 
@@ -26,6 +26,7 @@
 | [gian-final.pdf](gian-final.pdf) | 2차 반려 뒤 고친 최종 판 — 결재 |
 | [review.md](review.md) | 대표이사 심사 결과 (3차 → 2차 → 1차 순으로 위에서부터) |
 | [screenshots/chat-01.png](screenshots/chat-01.png) | 에이전트와의 대화 화면 |
+| [scripts/](scripts/) | 기안서를 만드는 스크립트와 내용 데이터(content.json) |
 
 ## 결재 과정
 
@@ -41,7 +42,7 @@
 
 - 결재권자 역할은 Claude Code에 이렇게 맡겼습니다: "너는 우리 회사 대표이사이고, 예산과 안전에 아주 깐깐한 결재권자야. 기안서를 읽고 결재할지 반려할지 정해줘. 판단 이유를 항목별로 적고, 반려라면 무엇을 고쳐야 결재해 줄지도 적어서 review.md로 저장해줘."
 - 기안서를 고칠 때마다 "수정했어 다시 확인해줘"로 다시 심사받았습니다. 심사 결과는 review.md 한 파일에 차수별로 쌓았습니다.
-- 기안서는 [퀘스트 1의 스크립트](../quests/quest-1/스크립트/)로 만듭니다. 내용 파일(content.json) 하나에서 워드와 한글 파일이 함께 나옵니다.
+- 기안서는 [scripts/](scripts/)로 만듭니다. 내용 파일(content.json) 하나에서 워드([make_docx.js](scripts/make_docx.js))와 한글([make_hwpx.py](scripts/make_hwpx.py)) 파일이 함께 나옵니다. 다시 만들 때는 `scripts` 폴더에서 `npm install docx` 후 `node make_docx.js content.json ..\gian-final.docx`, `python make_hwpx.py content.json ..\gian-final.hwpx`를 실행합니다.
 - 처음 판(v1)과 중간 판(v2) PDF는 고치는 과정에서 최종 판으로 덮어써져 있었습니다. 그래서 심사 때 읽은 각 판의 내용대로 content.json을 되돌려 워드 파일을 다시 만들고, Word로 PDF로 바꿨습니다. 다시 만든 v1은 처음 심사한 PDF와 쪽수·내용·파일 크기가 같습니다.
 
 ## 배운 점
