@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>트레일 필름 · 배낭 메고 찍는 상상 사진관</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <!-- 모든 CDN은 버전 고정. Babel은 7.x (8.x는 인라인 text/babel이 깨짐) -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.25.9/babel.min.js"></script>
+  <style>
+    /* 해 진 뒤 산 능선 하늘 */
+    body { background: linear-gradient(180deg, #0d1b24 0%, #13262b 45%, #1a2a22 100%) fixed; }
+    .stars { background-image:
+      radial-gradient(1px 1px at 10% 20%, #fff8 50%, transparent 51%),
+      radial-gradient(1px 1px at 30% 8%, #fff6 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 55% 25%, #fffa 50%, transparent 51%),
+      radial-gradient(1px 1px at 72% 12%, #fff7 50%, transparent 51%),
+      radial-gradient(1px 1px at 88% 30%, #fff5 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 95% 6%, #fff9 50%, transparent 51%); }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    /* 암실 붉은 등 아래에서 필름이 현상되는 느낌 */
+    @keyframes develop { 0% { filter: brightness(.5); background-position: 0% 50%; } 50% { filter: brightness(1); } 100% { filter: brightness(.5); background-position: 200% 50%; } }
+    .darkroom { background: linear-gradient(110deg, #2a0d0d 15%, #6b1d1d 40%, #a8452f 55%, #2a0d0d 80%);
+                background-size: 200% 100%; animation: develop 2.4s ease-in-out infinite; }
+    @keyframes shutter { 0%,100% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(60deg) scale(.85); } }
+    .shutter { animation: shutter 1.2s ease-in-out infinite; }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px) rotate(var(--r, 0deg)); } to { opacity: 1; transform: translateY(0) rotate(var(--r, 0deg)); } }
+    .pop { animation: pop .4s ease-out both; }
+    .film-edge { background-image: repeating-linear-gradient(90deg, transparent 0 10px, #0d1b24 10px 18px); }
+  </style>
+</head>
+<body class="min-h-screen text-stone-100">
+  <div class="stars fixed inset-x-0 top-0 h-64 pointer-events-none"></div>
+  <div id="root" class="relative"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const API_BASE_URL = '/api';
+    // 파일을 더블클릭해서 열면(file://) 내 서버가 없어서 그림을 만들 수 없다
+    const OPENED_AS_FILE = window.location.protocol === 'file:';
+    const FILE_HELP = '파일로 열어서 서버와 연결되지 않았어요. 터미널에서 week-3/q6-my-midjourney 폴더로 가서 「node server.js」를 실행한 뒤, 브라우저에서 http://localhost:3000 을 열어 주세요.';
+
+    // 필름·빛 스타일: 누르면 프롬프트 뒤에 이 문구가 붙는다
+    const STYLES = [
+      { id: 'none', label: '그대로', emoji: '✨', text: '' },
+      { id: 'film', label: '35mm 필름', emoji: '🎞️', text: 'shot on 35mm film, warm natural grain, slightly faded colors, analog photograph' },
+      { id: 'golden', label: '골든아워', emoji: '🌅', text: 'golden hour light, low warm sun, long soft shadows, glowing rim light, landscape photography' },
+      { id: 'milkyway', label: '은하수 장노출', emoji: '🌌', text: 'night sky astrophotography, milky way, long exposure, star trails, deep blue tones, tent glowing from inside' },
+      { id: 'fog', label: '새벽 안개', emoji: '🌫️', text: 'misty dawn, layers of fog between mountain ridges, cool pastel blue tones, quiet atmosphere' },
+      { id: 'bw', label: '흑백 다큐', emoji: '⚫', text: 'black and white documentary photography, high contrast, strong film grain, honest candid moment' },
+      { id: 'drone', label: '드론 항공샷', emoji: '🚁', text: 'aerial drone photograph from high above, top-down view, tiny figure in vast landscape' },
+      { id: 'postcard', label: '수채화 엽서', emoji: '🎨', text: 'hand-painted watercolor postcard from a travel sketchbook, loose ink lines, soft washes, paper texture' },
+    ];
+
+    // 렌즈: 화각에 맞는 문구가 붙는다
+    const LENSES = [
+      { id: 'auto', label: '자동', text: '' },
+      { id: 'wide', label: '광각 16mm', text: '16mm ultra wide angle lens, vast sense of scale' },
+      { id: 'normal', label: '표준 35mm', text: '35mm lens, natural perspective, environmental portrait' },
+      { id: 'tele', label: '망원 200mm', text: '200mm telephoto lens, compressed layered ridges, shallow depth of field' },
+      { id: 'macro', label: '매크로', text: 'macro lens close-up, extreme detail, creamy bokeh background' },
+    ];
+
+    const ASPECTS = [
+      { id: '4:3', label: '가로' },
+      { id: '3:4', label: '세로' },
+      { id: '1:1', label: '정사각' },
+      { id: '16:9', label: '파노라마' },
+    ];
+
+    const EXAMPLES = [
+      '지리산 능선 위 1인용 텐트, 해 뜨기 직전 운해',
+      '삼각대를 세우고 은하수를 찍는 백패커의 뒷모습',
+      '이끼 낀 계곡을 건너는 배낭 멘 사진작가',
+      '눈 덮인 겨울 산 비박, 작은 텐트와 발자국',
+    ];
+
+    // 사진마다 살짝 다른 기울기 (폴라로이드를 벽에 붙인 느낌)
+    const tilt = (id) => [-1.5, 1, -0.5, 1.5, 0, -1][id % 6];
+    const aspectClass = (a) => ({ '1:1': 'aspect-square', '4:3': 'aspect-[4/3]', '3:4': 'aspect-[3/4]', '16:9': 'aspect-video', '9:16': 'aspect-[9/16]' }[a] || 'aspect-[4/3]');
+    const frameNo = (id) => `No.${String(id).padStart(2, '0')}`;
+
+    // ========================================
+    // 🎨 Design System Components
+    // ========================================
+    function Button({ variant = 'primary', size = 'md', disabled, onClick, className = '', children, ...rest }) {
+      const base = 'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 disabled:opacity-40 disabled:cursor-not-allowed';
+      const variants = {
+        primary: 'bg-gradient-to-r from-amber-500 to-orange-600 text-stone-950 shadow-lg shadow-orange-900/40 hover:brightness-110',
+        secondary: 'bg-white/10 text-stone-100 hover:bg-white/20 border border-white/10',
+        danger: 'bg-rose-600/80 text-white hover:bg-rose-600',
+        ghost: 'text-stone-300 hover:bg-white/10',
+      };
+      const sizes = { sm: 'px-3 py-1.5 text-sm', md: 'px-4 py-2', lg: 'px-6 py-3 text-lg' };
+      return (
+        <button type="button" disabled={disabled} onClick={onClick} className={`${base} ${variants[variant]} ${sizes[size]} ${className}`} {...rest}>
+          {children}
+        </button>
+      );
+    }
+
+    function Chip({ active, onClick, disabled, children }) {
+      return (
+        <button type="button" onClick={onClick} disabled={disabled} aria-pressed={active}
+          className={`px-3 py-1.5 rounded-full text-sm border transition disabled:opacity-40 ${active
+            ? 'bg-amber-400/25 border-amber-300 text-amber-50'
+            : 'bg-white/5 border-white/10 text-stone-300 hover:bg-white/10'}`}>
+          {children}
+        </button>
+      );
+    }
+
+    function Modal({ isOpen, onClose, children }) {
+      useEffect(() => {
+        if (!isOpen) return;
+        const onKey = (e) => e.key === 'Escape' && onClose();
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [isOpen, onClose]);
+      if (!isOpen) return null;
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4" onClick={onClose} role="dialog" aria-modal="true">
+          <div className="pop w-full max-w-5xl max-h-[92vh] overflow-auto rounded-2xl bg-[#13201f] border border-white/10" onClick={(e) => e.stopPropagation()}>
+            {children}
+          </div>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🧩 Layout Components
+    // ========================================
+    // 로고: 산 능선 위에 떠 있는 카메라 조리개
+    function Logo({ spinning }) {
+      return (
+        <svg viewBox="0 0 48 48" className="w-12 h-12" aria-hidden="true">
+          <rect x="2" y="2" width="44" height="44" rx="12" fill="#1f3a34" />
+          <path d="M4 40 L16 24 L23 32 L31 19 L44 38 L44 44 L4 44 Z" fill="#3f6b55" />
+          <path d="M28 23 L31 19 L34 23.5 Z" fill="#f5f5f4" />
+          <g className={spinning ? 'shutter' : ''} style={{ transformOrigin: '24px 16px' }}>
+            <circle cx="24" cy="16" r="9" fill="#f59e0b" />
+            {[0, 60, 120, 180, 240, 300].map((r) => (
+              <path key={r} d="M24 16 L24 8 A8 8 0 0 1 30.9 12 Z" fill="#b45309" opacity=".55" transform={`rotate(${r} 24 16)`} />
+            ))}
+            <circle cx="24" cy="16" r="3" fill="#1f3a34" />
+          </g>
+        </svg>
+      );
+    }
+
+    function Header({ count, busy }) {
+      return (
+        <header className="flex items-center justify-between gap-4 py-6">
+          <div className="flex items-center gap-3">
+            <Logo spinning={busy} />
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+                트레일 <span className="text-amber-400">필름</span>
+              </h1>
+              <p className="text-xs sm:text-sm text-stone-400">배낭 메고 찍는 상상 사진관 · 백패킹 사진작가의 필름 앨범</p>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="mono text-2xl font-bold text-amber-300">{String(count).padStart(2, '0')}<span className="text-stone-500 text-base">/36</span></div>
+            <div className="text-xs text-stone-400">찍은 컷 (필름 한 롤)</div>
+          </div>
+        </header>
+      );
+    }
+
+    // ========================================
+    // 📄 Page Components
+    // ========================================
+    function PromptPanel({ onImagine, loading, prompt, setPrompt }) {
+      const [style, setStyle] = useState('none');
+      const [lens, setLens] = useState('auto');
+      const [aspect, setAspect] = useState('4:3');
+      const styleObj = STYLES.find((s) => s.id === style);
+      const lensObj = LENSES.find((l) => l.id === lens);
+      const extra = [styleObj.text, lensObj.text].filter(Boolean).join(', ');
+
+      const submit = () => {
+        if (!prompt.trim() || loading) return;
+        onImagine({
+          prompt,
+          style: styleObj.id === 'none' ? '' : styleObj.label,
+          lens: lensObj.id === 'auto' ? '' : lensObj.label,
+          styleText: extra,
+          aspect,
+        });
+      };
+
+      return (
+        <section className="rounded-2xl bg-black/25 border border-white/10 p-4 sm:p-5 backdrop-blur">
+          <label htmlFor="prompt" className="sr-only">프롬프트</label>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <textarea id="prompt" rows={2} value={prompt} maxLength={1000} disabled={loading}
+              onChange={(e) => setPrompt(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }}
+              placeholder="오늘은 어느 산에서 무엇을 찍을까요? 예) 별빛 아래 텐트 앞에서 커피 내리는 백패커"
+              className="flex-1 resize-none rounded-xl bg-black/30 border border-white/10 px-4 py-3 text-base placeholder:text-stone-500 focus:outline-none focus:border-amber-400 disabled:opacity-60" />
+            <Button size="lg" onClick={submit} disabled={loading || !prompt.trim()} className="sm:w-40">
+              {loading ? <><span className="inline-block w-4 h-4 border-2 border-stone-900/40 border-t-stone-900 rounded-full animate-spin" /> 현상 중</> : <>📸 Imagine</>}
+            </Button>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-stone-400 w-10">필름</span>
+            {STYLES.map((s) => (
+              <Chip key={s.id} active={style === s.id} disabled={loading} onClick={() => setStyle(s.id)}>{s.emoji} {s.label}</Chip>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-stone-400 w-10">렌즈</span>
+            {LENSES.map((l) => (
+              <Chip key={l.id} active={lens === l.id} disabled={loading} onClick={() => setLens(l.id)}>{l.label}</Chip>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-xs text-stone-400 w-10">비율</span>
+            {ASPECTS.map((a) => (
+              <Chip key={a.id} active={aspect === a.id} disabled={loading} onClick={() => setAspect(a.id)}>{a.label} {a.id}</Chip>
+            ))}
+          </div>
+          {extra && (
+            <p className="mt-3 text-xs text-stone-500">뒤에 붙는 문구: <span className="text-stone-400">{extra}</span></p>
+          )}
+        </section>
+      );
+    }
+
+    function DevelopingCard({ job }) {
+      return (
+        <div className="pop bg-stone-100 p-2 pb-8 rounded-sm shadow-xl">
+          <div className={`darkroom ${aspectClass(job.aspect)} flex flex-col items-center justify-center gap-2 text-center p-4 text-rose-50`}>
+            <div className="text-3xl">📷</div>
+            <div className="text-sm font-semibold">암실에서 현상 중…</div>
+            <div className="text-xs opacity-75 line-clamp-2">{job.prompt}</div>
+            <div className="mono text-xs opacity-70 tabular-nums">{job.elapsed}s</div>
+          </div>
+        </div>
+      );
+    }
+
+    // 폴라로이드처럼 아래 여백에 컷 번호와 메모가 적힌 사진
+    function PhotoCard({ item, onOpen }) {
+      return (
+        <button type="button" onClick={() => onOpen(item)} style={{ '--r': `${tilt(item.id)}deg` }}
+          className="group pop block w-full bg-stone-100 p-2 pb-3 rounded-sm shadow-xl shadow-black/40 text-left transition hover:!rotate-0 hover:scale-[1.03] hover:z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+          <div className="overflow-hidden">
+            <img src={item.src} alt={item.prompt} loading="lazy" className={`${aspectClass(item.aspect)} w-full object-cover`} />
+          </div>
+          <div className="pt-2 px-1 text-stone-700">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 mono text-[10px] text-stone-500">
+              <span>{frameNo(item.id)}</span>
+              <span>{[item.style, item.lens].filter(Boolean).join(' · ')}</span>
+            </div>
+            <p className="text-[15px] leading-tight line-clamp-2 mt-0.5" style={{ fontFamily: '"Nanum Pen Script", cursive' }}>{item.prompt}</p>
+          </div>
+        </button>
+      );
+    }
+
+    function Viewer({ item, onClose, onReuse, onDelete }) {
+      const [copied, setCopied] = useState(false);
+      if (!item) return null;
+      const copy = async () => {
+        await navigator.clipboard.writeText(item.fullPrompt);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      };
+      return (
+        <Modal isOpen={!!item} onClose={onClose}>
+          <div className="grid md:grid-cols-[1fr_320px]">
+            <img src={item.src} alt={item.prompt} className="w-full max-h-[80vh] object-contain bg-black" />
+            <div className="p-5 flex flex-col gap-4">
+              <div className="flex items-start justify-between">
+                <h2 className="mono font-bold text-lg text-amber-300">{frameNo(item.id)}</h2>
+                <button onClick={onClose} className="text-stone-400 hover:text-white text-xl leading-none" aria-label="닫기">✕</button>
+              </div>
+              <div>
+                <div className="text-xs text-stone-400 mb-1">촬영 메모 (프롬프트)</div>
+                <p className="text-sm leading-relaxed">{item.prompt}</p>
+              </div>
+              {(item.style || item.lens) && (
+                <div className="flex flex-wrap gap-2">
+                  {item.style && <span className="text-xs px-2 py-1 rounded-full bg-amber-400/20 text-amber-100">🎞️ {item.style}</span>}
+                  {item.lens && <span className="text-xs px-2 py-1 rounded-full bg-emerald-400/20 text-emerald-100">🔭 {item.lens}</span>}
+                </div>
+              )}
+              <div>
+                <div className="text-xs text-stone-400 mb-1">AI에게 보낸 전체 문장</div>
+                <p className="text-xs text-stone-300 bg-black/30 rounded-lg p-2 leading-relaxed">{item.fullPrompt}</p>
+              </div>
+              <div className="mono text-xs text-stone-500">
+                {item.aspect} · {item.seconds}s · {new Date(item.createdAt).toLocaleString('ko-KR')}
+              </div>
+              <div className="mt-auto flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" onClick={copy}>{copied ? '복사했어요 ✓' : '📋 프롬프트 복사'}</Button>
+                <Button size="sm" variant="secondary" onClick={() => onReuse(item)}>🔁 다시 찍기</Button>
+                <a href={item.src} download className="inline-flex items-center px-3 py-1.5 text-sm rounded-xl bg-white/10 hover:bg-white/20 border border-white/10">⬇ 저장</a>
+                <Button size="sm" variant="ghost" onClick={() => onDelete(item)}>🗑 지우기</Button>
+              </div>
+            </div>
+          </div>
+        </Modal>
+      );
+    }
+
+    function EmptyState({ onPick }) {
+      return (
+        <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
+          <div className="text-4xl mb-3">🏕️</div>
+          <p className="font-semibold">아직 필름이 비어 있어요</p>
+          <p className="text-sm text-stone-400 mt-1">이런 장면부터 찍어 볼까요?</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {EXAMPLES.map((ex) => <Chip key={ex} onClick={() => onPick(ex)}>{ex}</Chip>)}
+          </div>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🚀 App Component
+    // ========================================
+    function App() {
+      const [gallery, setGallery] = useState([]);
+      const [loadingList, setLoadingList] = useState(true);
+      const [job, setJob] = useState(null); // 지금 현상 중인 사진
+      const [error, setError] = useState('');
+      const [open, setOpen] = useState(null);
+      const [prompt, setPrompt] = useState('');
+      const timer = useRef(null);
+
+      useEffect(() => {
+        if (OPENED_AS_FILE) {
+          setError(FILE_HELP);
+          setLoadingList(false);
+          return;
+        }
+        fetch(`${API_BASE_URL}/gallery`)
+          .then((r) => r.json())
+          .then((j) => j.success && setGallery(j.data))
+          .catch(() => setError('앨범을 불러오지 못했어요. 서버가 켜져 있는지 확인해 주세요.'))
+          .finally(() => setLoadingList(false));
+        return () => clearInterval(timer.current);
+      }, []);
+
+      const imagine = async (req) => {
+        if (OPENED_AS_FILE) { setError(FILE_HELP); return; }
+        setError('');
+        const startedAt = Date.now();
+        setJob({ ...req, elapsed: 0 });
+        timer.current = setInterval(() => setJob((j) => j && { ...j, elapsed: Math.floor((Date.now() - startedAt) / 1000) }), 500);
+        try {
+          const res = await fetch(`${API_BASE_URL}/imagine`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(req),
+          });
+          const j = await res.json();
+          if (!j.success) throw new Error(j.message);
+          setGallery((g) => [j.data, ...g]);
+        } catch (e) {
+          // fetch 자체가 실패하면(서버 꺼짐) 브라우저는 영어로 'Failed to fetch' 라고만 알려 준다
+          setError(e instanceof TypeError ? '서버에 연결하지 못했어요. node server.js 가 켜져 있는지 확인해 주세요.' : (e.message || '사진을 만들지 못했어요.'));
+        } finally {
+          clearInterval(timer.current);
+          setJob(null);
+        }
+      };
+
+      const remove = async (item) => {
+        if (!confirm('이 컷을 지울까요? 파일도 같이 지워져요.')) return;
+        const res = await fetch(`${API_BASE_URL}/gallery/${item.id}`, { method: 'DELETE' });
+        const j = await res.json();
+        if (j.success) {
+          setGallery((g) => g.filter((x) => x.id !== item.id));
+          setOpen(null);
+        }
+      };
+
+      const reuse = (item) => {
+        setPrompt(item.prompt);
+        setOpen(null);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      return (
+        <div className="max-w-6xl mx-auto px-4 pb-16">
+          <Header count={gallery.length} busy={!!job} />
+          <PromptPanel onImagine={imagine} loading={!!job} prompt={prompt} setPrompt={setPrompt} />
+
+          {error && (
+            <div role="alert" className="mt-4 rounded-xl bg-rose-500/15 border border-rose-400/40 px-4 py-3 text-sm text-rose-200">{error}</div>
+          )}
+
+          <section className="mt-10" aria-label="필름 앨범">
+            <div className="film-edge h-2 rounded-sm bg-amber-900/40 mb-4" aria-hidden="true" />
+            <div className="flex items-baseline justify-between mb-4">
+              <h2 className="text-lg font-bold">📒 필름 앨범</h2>
+              <span className="text-xs text-stone-500">사진을 누르면 크게 보여요</span>
+            </div>
+            {loadingList ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {[0, 1, 2, 3].map((i) => <div key={i} className="aspect-[4/3] rounded-sm bg-white/5 animate-pulse" />)}
+              </div>
+            ) : !job && gallery.length === 0 ? (
+              <EmptyState onPick={setPrompt} />
+            ) : (
+              <div className="columns-2 sm:columns-3 lg:columns-4 gap-4 [&>*]:mb-5 [&>*]:break-inside-avoid">
+                {job && <DevelopingCard job={job} />}
+                {gallery.map((item) => <PhotoCard key={item.id} item={item} onOpen={setOpen} />)}
+              </div>
+            )}
+          </section>
+
+          <footer className="mt-12 text-center text-xs text-stone-600">트레일 필름 · 흔적은 남기지 말고, 사진만 남기기 🌲 · fal.ai Muse Image · 한 컷에 약 $0.01</footer>
+
+          <Viewer item={open} onClose={() => setOpen(null)} onReuse={reuse} onDelete={remove} />
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

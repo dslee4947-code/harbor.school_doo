@@ -1,0 +1,123 @@
+[
+  {
+    "id": 2,
+    "prompt": "지리산 능선 위 1인용 텐트, 해 뜨기 직전 발아래 운해",
+    "style": "골든아워",
+    "lens": "광각 16mm",
+    "fullPrompt": "지리산 능선 위 1인용 텐트, 해 뜨기 직전 발아래 운해, golden hour light, low warm sun, long soft shadows, glowing rim light, landscape photography, 16mm ultra wide angle lens, vast sense of scale",
+    "aspect": "16:9",
+    "src": "images/img_002.jpg",
+    "seconds": 30.3,
+    "createdAt": "2026-12-13T11:23:05.720Z"
+  },
+  {
+    "id": 3,
+    "prompt": "바위 위에 삼각대를 세우고 은하수를 찍는 백패커 사진작가의 뒷모습, 뒤에 불 켜진 텐트",
+    "style": "은하수 장노출",
+    "lens": "광각 16mm",
+    "fullPrompt": "바위 위에 삼각대를 세우고 은하수를 찍는 백패커 사진작가의 뒷모습, 뒤에 불 켜진 텐트, night sky astrophotography, milky way, long exposure, star trails, deep blue tones, tent glowing from inside, 16mm ultra wide angle lens, vast sense of scale",
+    "aspect": "4:3",
+    "src": "images/img_003.jpg",
+    "seconds": 22.2,
+    "createdAt": "2026-12-13T11:23:27.915Z"
+  },
+  {
+    "id": 4,
+    "prompt": "이끼 낀 계곡 징검다리를 건너는 배낭 멘 사진작가, 목에 건 필름 카메라",
+    "style": "35mm 필름",
+    "lens": "표준 35mm",
+    "fullPrompt": "이끼 낀 계곡 징검다리를 건너는 배낭 멘 사진작가, 목에 건 필름 카메라, shot on 35mm film, warm natural grain, slightly faded colors, analog photograph, 35mm lens, natural perspective, environmental portrait",
+    "aspect": "3:4",
+    "src": "images/img_004.jpg",
+    "seconds": 15,
+    "createdAt": "2026-12-13T11:23:42.904Z"
+  },
+  {
+    "id": 5,
+    "prompt": "텐트 안에서 헤드랜턴을 켜고 필름 카메라에 새 필름을 갈아 끼우는 손",
+    "style": "35mm 필름",
+    "lens": "매크로",
+    "fullPrompt": "텐트 안에서 헤드랜턴을 켜고 필름 카메라에 새 필름을 갈아 끼우는 손, shot on 35mm film, warm natural grain, slightly faded colors, analog photograph, macro lens close-up, extreme detail, creamy bokeh background",
+    "aspect": "4:3",
+    "src": "images/img_005.jpg",
+    "seconds": 22.5,
+    "createdAt": "2026-12-13T11:24:05.418Z"
+  },
+  {
+    "id": 6,
+    "prompt": "새벽 안개 낀 억새 능선을 따라 걷는 백패커 실루엣",
+    "style": "새벽 안개",
+    "lens": "망원 200mm",
+    "fullPrompt": "새벽 안개 낀 억새 능선을 따라 걷는 백패커 실루엣, misty dawn, layers of fog between mountain ridges, cool pastel blue tones, quiet atmosphere, 200mm telephoto lens, compressed layered ridges, shallow depth of field",
+    "aspect": "16:9",
+    "src": "images/img_006.jpg",
+    "seconds": 14,
+    "createdAt": "2026-12-13T11:24:19.454Z"
+  },
+  {
+    "id": 7,
+    "prompt": "오름 위 노을, 캠핑 의자에 앉아 카메라 화면을 확인하는 사진작가",
+    "style": "골든아워",
+    "lens": "표준 35mm",
+    "fullPrompt": "오름 위 노을, 캠핑 의자에 앉아 카메라 화면을 확인하는 사진작가, golden hour light, low warm sun, long soft shadows, glowing rim light, landscape photography, 35mm lens, natural perspective, environmental portrait",
+    "aspect": "4:3",
+    "src": "images/img_007.jpg",
+    "seconds": 14.5,
+    "createdAt": "2026-12-13T11:24:33.994Z"
+  },
+  {
+    "id": 8,
+    "prompt": "눈 덮인 겨울 산 비박, 작은 텐트 하나와 이어진 발자국",
+    "style": "흑백 다큐",
+    "lens": "광각 16mm",
+    "fullPrompt": "눈 덮인 겨울 산 비박, 작은 텐트 하나와 이어진 발자국, black and white documentary photography, high contrast, strong film grain, honest candid moment, 16mm ultra wide angle lens, vast sense of scale",
+    "aspect": "4:3",
+    "src": "images/img_008.jpg",
+    "seconds": 25.8,
+    "createdAt": "2026-12-13T11:24:59.838Z"
+  },
+  {
+    "id": 9,
+    "prompt": "바닷가 절벽 끝 잔디밭에 친 텐트 두 동과 파도",
+    "style": "드론 항공샷",
+    "lens": "",
+    "fullPrompt": "바닷가 절벽 끝 잔디밭에 친 텐트 두 동과 파도, aerial drone photograph from high above, top-down view, tiny figure in vast landscape",
+    "aspect": "1:1",
+    "src": "images/img_009.jpg",
+    "seconds": 17.9,
+    "createdAt": "2026-12-13T11:25:17.707Z"
+  },
+  {
+    "id": 10,
+    "prompt": "버너로 라면을 끓이는 캠프 사이트, 옆에 놓인 배낭과 카메라 가방, 김이 모락모락",
+    "style": "35mm 필름",
+    "lens": "표준 35mm",
+    "fullPrompt": "버너로 라면을 끓이는 캠프 사이트, 옆에 놓인 배낭과 카메라 가방, 김이 모락모락, shot on 35mm film, warm natural grain, slightly faded colors, analog photograph, 35mm lens, natural perspective, environmental portrait",
+    "aspect": "1:1",
+    "src": "images/img_010.jpg",
+    "seconds": 16,
+    "createdAt": "2026-12-13T11:25:33.720Z"
+  },
+  {
+    "id": 11,
+    "prompt": "비 그친 아침 텐트 플라이에 맺힌 물방울, 그 너머로 흐릿한 산 능선",
+    "style": "새벽 안개",
+    "lens": "매크로",
+    "fullPrompt": "비 그친 아침 텐트 플라이에 맺힌 물방울, 그 너머로 흐릿한 산 능선, misty dawn, layers of fog between mountain ridges, cool pastel blue tones, quiet atmosphere, macro lens close-up, extreme detail, creamy bokeh background",
+    "aspect": "3:4",
+    "src": "images/img_011.jpg",
+    "seconds": 13.9,
+    "createdAt": "2026-12-13T11:25:47.644Z"
+  },
+  {
+    "id": 12,
+    "prompt": "백두대간 종주 지도 위에 그려진 텐트와 카메라, 여행 스케치북 한 페이지",
+    "style": "수채화 엽서",
+    "lens": "",
+    "fullPrompt": "백두대간 종주 지도 위에 그려진 텐트와 카메라, 여행 스케치북 한 페이지, hand-painted watercolor postcard from a travel sketchbook, loose ink lines, soft washes, paper texture",
+    "aspect": "4:3",
+    "src": "images/img_012.jpg",
+    "seconds": 20.2,
+    "createdAt": "2026-12-13T11:26:07.832Z"
+  }
+]
