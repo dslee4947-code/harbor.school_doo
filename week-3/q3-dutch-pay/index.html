@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>백패킹 하산 정산기</title>
+  <meta name="claude:search" content="백패킹·캠핑 모임의 더치페이 정산 계산기입니다. 참석자와 일차별 지출을 넣고 결제한 사람과 함께한 사람을 고르면 누가 누구에게 얼마를 보내면 되는지 바로 계산합니다. 술값은 마신 사람만, 100원 단위 올림, 단톡방에 붙여 넣을 정산 문구 복사를 지원합니다. 밤 산 능선과 별이 그려진 초록색 헤더의 모바일 화면입니다.">
+  <meta name="color-scheme" content="light">
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.25.9/babel.min.js"></script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+  <style>
+    :root, :root[data-theme=dark] { color-scheme: light; }
+    body { font-family: 'Pretendard', system-ui, sans-serif; }
+    .ridge { background:
+      linear-gradient(160deg, transparent 55%, rgba(255,255,255,.06) 55%),
+      linear-gradient(200deg, transparent 62%, rgba(255,255,255,.08) 62%),
+      linear-gradient(180deg, #14281d 0%, #1f3d2b 60%, #2d5a3d 100%); }
+    .star { position:absolute; width:2px; height:2px; background:#fff; border-radius:9999px; opacity:.7; }
+    @keyframes pop { 0%{transform:scale(.9);opacity:0} 100%{transform:scale(1);opacity:1} }
+    .pop { animation: pop .18s ease-out; }
+    input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  </style>
+</head>
+<body class="bg-stone-100 text-stone-800">
+  <div id="root"></div>
+  <script type="text/babel">
+    // ========================================
+    // React Hooks
+    // ========================================
+    const { useState, useEffect, useMemo } = React;
+
+    // ========================================
+    // 🎨 Design System Components
+    // ========================================
+    function Button({ variant = 'primary', size = 'md', disabled, onClick, className = '', children, ...rest }) {
+      const v = {
+        primary: 'bg-emerald-700 text-white hover:bg-emerald-800',
+        secondary: 'bg-white text-stone-700 border border-stone-300 hover:bg-stone-50',
+        danger: 'bg-rose-600 text-white hover:bg-rose-700',
+        ghost: 'text-stone-500 hover:bg-stone-100',
+      }[variant];
+      const s = { sm: 'px-2.5 py-1 text-sm', md: 'px-4 py-2', lg: 'px-5 py-3 text-lg' }[size];
+      return (
+        <button type="button" disabled={disabled} onClick={onClick}
+          className={`rounded-xl font-semibold transition disabled:opacity-40 ${v} ${s} ${className}`} {...rest}>
+          {children}
+        </button>
+      );
+    }
+
+    function Input({ label, error, className = '', ...rest }) {
+      return (
+        <label className={`block ${className}`}>
+          {label && <span className="block text-xs font-medium text-stone-500 mb-1">{label}</span>}
+          <input {...rest}
+            className={`w-full rounded-xl border px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 ${error ? 'border-rose-400' : 'border-stone-300'}`} />
+          {error && <span className="block text-xs text-rose-600 mt-1">{error}</span>}
+        </label>
+      );
+    }
+
+    function Card({ className = '', children }) {
+      return <section className={`bg-white rounded-2xl shadow-sm border border-stone-200 p-4 sm:p-5 ${className}`}>{children}</section>;
+    }
+
+    function Chip({ active, onClick, children, title }) {
+      return (
+        <button type="button" onClick={onClick} title={title} aria-pressed={active}
+          className={`px-3 py-1.5 rounded-full text-sm border transition ${active
+            ? 'bg-emerald-700 border-emerald-700 text-white'
+            : 'bg-white border-stone-300 text-stone-400 line-through'}`}>
+          {children}
+        </button>
+      );
+    }
+
+    function Modal({ isOpen, onClose, title, children }) {
+      if (!isOpen) return null;
+      return (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
+          <div role="dialog" aria-modal="true" className="pop bg-white rounded-2xl w-full max-w-sm p-5" onClick={e => e.stopPropagation()}>
+            <h3 className="font-bold text-lg mb-2">{title}</h3>
+            {children}
+          </div>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🧮 정산 로직
+    // ========================================
+    const CATS = {
+      car:   { emoji: '🚗', label: '카풀·기름값' },
+      site:  { emoji: '⛺', label: '사이트·장비' },
+      food:  { emoji: '🛒', label: '장보기' },
+      drink: { emoji: '🍺', label: '술' },
+      meal:  { emoji: '🍲', label: '식당' },
+      etc:   { emoji: '🔥', label: '기타' },
+    };
+
+    const uid = () => Math.random().toString(36).slice(2, 9);
+    const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+
+    function settle(people, expenses, unit) {
+      const bal = {}, share = {}, paid = {};
+      people.forEach(p => { bal[p.id] = 0; share[p.id] = 0; paid[p.id] = 0; });
+      expenses.forEach(e => {
+        const members = e.members.filter(id => id in bal);
+        const amt = Number(e.amount) || 0;
+        if (!members.length || !amt || !(e.payer in bal)) return;
+        const each = amt / members.length;
+        members.forEach(id => { share[id] += each; bal[id] -= each; });
+        paid[e.payer] += amt; bal[e.payer] += amt;
+      });
+      // 보내는 횟수가 적도록: 가장 많이 낼 사람 → 가장 많이 받을 사람 순으로 짝짓기
+      const debtors = people.filter(p => bal[p.id] < -0.5).map(p => ({ id: p.id, v: -bal[p.id] })).sort((a, b) => b.v - a.v);
+      const creditors = people.filter(p => bal[p.id] > 0.5).map(p => ({ id: p.id, v: bal[p.id] })).sort((a, b) => b.v - a.v);
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const x = Math.min(debtors[i].v, creditors[j].v);
+        transfers.push({ from: debtors[i].id, to: creditors[j].id, exact: x, amount: Math.ceil(x / unit - 1e-9) * unit });
+        debtors[i].v -= x; creditors[j].v -= x;
+        if (debtors[i].v < 0.5) i++;
+        if (creditors[j].v < 0.5) j++;
+      }
+      return { share, paid, bal, transfers };
+    }
+
+    // ========================================
+    // 💾 처음 데이터 (가을 선자령 1박 2일)
+    // ========================================
+    const SAMPLE = () => {
+      const P = ['대장', '산타', '별지기', '불멍', '막내'].map((name, k) => ({ id: 'p' + k, name, drinks: name !== '막내' }));
+      const all = P.map(p => p.id);
+      return {
+        title: '가을 선자령 백패킹',
+        unit: 100,
+        people: P,
+        expenses: [
+          { id: uid(), day: 1, cat: 'car',   title: '카풀 기름값·톨비', amount: 68000,  payer: 'p0', members: ['p0', 'p1', 'p2', 'p4'] },
+          { id: uid(), day: 1, cat: 'food',  title: '장보기 (삼겹살·라면·과일)', amount: 124500, payer: 'p1', members: all },
+          { id: uid(), day: 1, cat: 'drink', title: '맥주·막걸리', amount: 54000,  payer: 'p2', members: P.filter(p => p.drinks).map(p => p.id) },
+          { id: uid(), day: 1, cat: 'site',  title: '텐트 1동 대여', amount: 30000,  payer: 'p4', members: ['p3', 'p4'] },
+          { id: uid(), day: 1, cat: 'etc',   title: '이소가스·장작', amount: 12000,  payer: 'p0', members: all },
+          { id: uid(), day: 2, cat: 'meal',  title: '하산 후 국밥', amount: 45000,  payer: 'p3', members: all },
+        ],
+      };
+    };
+    const STORE_KEY = 'backpacking-dutch-pay-v1';
+    function loadState() {
+      try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s && s.people) return s; } catch (e) {}
+      return SAMPLE();
+    }
+
+    // ========================================
+    // 🧩 Layout Components
+    // ========================================
+    function Header({ title, onTitle, total, count }) {
+      const stars = useMemo(() => Array.from({ length: 24 }, () => ({ l: Math.random() * 100, t: Math.random() * 45 })), []);
+      return (
+        <header className="ridge relative overflow-hidden text-white">
+          {stars.map((s, k) => <span key={k} className="star" style={{ left: s.l + '%', top: s.t + '%' }} />)}
+          <div className="relative max-w-3xl mx-auto px-4 pt-8 pb-10">
+            <p className="text-emerald-200 text-sm font-medium">🏕️ 백패킹 하산 정산기</p>
+            <input value={title} onChange={e => onTitle(e.target.value)} aria-label="모임 이름"
+              className="mt-1 w-full bg-transparent text-2xl sm:text-3xl font-extrabold focus:outline-none border-b border-transparent focus:border-emerald-300" />
+            <p className="mt-3 text-emerald-100">{count}명 · 총 <b className="text-white">{won(total)}</b></p>
+          </div>
+        </header>
+      );
+    }
+
+    function Section({ step, title, desc, children, right }) {
+      return (
+        <Card>
+          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 mb-3">
+            <div>
+              <h2 className="font-bold text-lg whitespace-nowrap"><span className="text-emerald-700 mr-1">{step}</span>{title}</h2>
+              {desc && <p className="text-sm text-stone-500 mt-0.5">{desc}</p>}
+            </div>
+            {right}
+          </div>
+          {children}
+        </Card>
+      );
+    }
+
+    // ========================================
+    // 📄 Page: 정산기
+    // ========================================
+    function PeopleEditor({ people, setPeople, onRemove }) {
+      const [name, setName] = useState('');
+      const add = () => {
+        const n = name.trim();
+        if (!n || people.some(p => p.name === n)) return;
+        setPeople([...people, { id: uid(), name: n, drinks: true }]);
+        setName('');
+      };
+      return (
+        <>
+          <ul className="flex flex-wrap gap-2">
+            {people.map(p => (
+              <li key={p.id} className="flex items-center gap-1 bg-stone-100 rounded-full pl-3 pr-1 py-1">
+                <span className="font-medium">{p.name}</span>
+                <button type="button" title="술 마시는지" aria-pressed={p.drinks}
+                  onClick={() => setPeople(people.map(q => q.id === p.id ? { ...q, drinks: !q.drinks } : q))}
+                  className={`text-sm px-1.5 rounded-full ${p.drinks ? '' : 'grayscale opacity-30'}`}>🍺</button>
+                <button type="button" aria-label={`${p.name} 빼기`} onClick={() => onRemove(p.id)}
+                  className="w-6 h-6 rounded-full text-stone-400 hover:bg-stone-200">×</button>
+              </li>
+            ))}
+          </ul>
+          <div className="flex gap-2 mt-3">
+            <Input className="flex-1" placeholder="이름 또는 별명" value={name}
+              onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} />
+            <Button onClick={add} disabled={!name.trim()}>추가</Button>
+          </div>
+          <p className="text-xs text-stone-400 mt-2">🍺를 끄면 술값을 나눠 내지 않아요.</p>
+        </>
+      );
+    }
+
+    function ExpenseCard({ e, people, onChange, onRemove }) {
+      const toggle = id => onChange({ ...e, members: e.members.includes(id) ? e.members.filter(x => x !== id) : [...e.members, id] });
+      const setCat = cat => onChange({ ...e, cat, members: cat === 'drink' ? people.filter(p => p.drinks).map(p => p.id) : e.members });
+      const amt = Number(e.amount) || 0;
+      const each = e.members.length ? amt / e.members.length : 0;
+      return (
+        <div className="pop border border-stone-200 rounded-2xl p-3 sm:p-4">
+          <div className="flex gap-2 items-center">
+            <select value={e.cat} onChange={ev => setCat(ev.target.value)} aria-label="종류"
+              className="rounded-xl border border-stone-300 bg-white px-2 py-2 text-lg">
+              {Object.entries(CATS).map(([k, c]) => <option key={k} value={k}>{c.emoji}</option>)}
+            </select>
+            <input value={e.title} onChange={ev => onChange({ ...e, title: ev.target.value })} placeholder={CATS[e.cat].label}
+              aria-label="내용" className="flex-1 min-w-0 font-semibold bg-white text-stone-800 rounded-xl border border-transparent hover:border-stone-200 focus:border-stone-300 px-2 py-2 focus:outline-none" />
+            <button type="button" onClick={onRemove} aria-label="지출 삭제" className="text-stone-300 hover:text-rose-500 px-2 text-xl">×</button>
+          </div>
+          <div className="grid grid-cols-2 gap-2 mt-2">
+            <Input label="금액" inputMode="numeric" pattern="[0-9]*" placeholder="0"
+              value={e.amount ? Number(e.amount).toLocaleString('ko-KR') : ''}
+              onChange={ev => onChange({ ...e, amount: Number(ev.target.value.replace(/[^0-9]/g, '')) || 0 })} />
+            <label className="block">
+              <span className="block text-xs font-medium text-stone-500 mb-1">결제한 사람</span>
+              <select value={e.payer} onChange={ev => onChange({ ...e, payer: ev.target.value })}
+                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2">
+                {people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="mt-3">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-xs font-medium text-stone-500">함께한 사람</span>
+              <div className="flex gap-1">
+                <Button size="sm" variant="ghost" onClick={() => onChange({ ...e, members: people.map(p => p.id) })}>전원</Button>
+                <Button size="sm" variant="ghost" onClick={() => onChange({ ...e, members: people.filter(p => p.drinks).map(p => p.id) })}>🍺만</Button>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {people.map(p => <Chip key={p.id} active={e.members.includes(p.id)} onClick={() => toggle(p.id)}>{p.name}</Chip>)}
+            </div>
+            <p className={`text-sm mt-2 ${e.members.length ? 'text-stone-500' : 'text-rose-600'}`}>
+              {e.members.length ? <>1인당 <b className="text-stone-700">{won(each)}</b> × {e.members.length}명</> : '함께한 사람을 한 명 이상 골라 주세요.'}
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    function ResultTable({ people, result }) {
+      return (
+        <div className="overflow-x-auto -mx-1">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-stone-400 text-xs">
+                <th className="text-left font-medium py-1 px-1">이름</th>
+                <th className="text-right font-medium px-1">내 몫</th>
+                <th className="text-right font-medium px-1">먼저 낸 돈</th>
+                <th className="text-right font-medium px-1">차액</th>
+              </tr>
+            </thead>
+            <tbody>
+              {people.map(p => {
+                const b = result.bal[p.id];
+                return (
+                  <tr key={p.id} className="border-t border-stone-100">
+                    <td className="py-2 px-1 font-medium">{p.name}</td>
+                    <td className="text-right px-1">{won(result.share[p.id])}</td>
+                    <td className="text-right px-1">{won(result.paid[p.id])}</td>
+                    <td className={`text-right px-1 font-semibold ${b > 0.5 ? 'text-emerald-700' : b < -0.5 ? 'text-rose-600' : 'text-stone-400'}`}>
+                      {b > 0.5 ? '+' : ''}{Math.abs(b) < 0.5 ? '0원' : won(b)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+
+    function DutchPay() {
+      const [state, setState] = useState(loadState);
+      const [confirmReset, setConfirmReset] = useState(false);
+      const [copied, setCopied] = useState(false);
+      const { title, unit, people, expenses } = state;
+      const set = patch => setState(s => ({ ...s, ...patch }));
+
+      useEffect(() => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }, [state]);
+
+      const result = useMemo(() => settle(people, expenses, unit), [people, expenses, unit]);
+      const total = expenses.reduce((a, e) => a + (Number(e.amount) || 0), 0);
+      const nameOf = id => (people.find(p => p.id === id) || {}).name || '?';
+      const days = [...new Set(expenses.map(e => e.day))].sort();
+      const maxDay = Math.max(1, ...expenses.map(e => e.day));
+
+      const removePerson = id => {
+        const rest = people.filter(p => p.id !== id);
+        set({
+          people: rest,
+          expenses: expenses.map(e => ({ ...e, members: e.members.filter(x => x !== id), payer: e.payer === id ? (rest[0] || {}).id : e.payer })),
+        });
+      };
+      const addExpense = day => set({ expenses: [...expenses, { id: uid(), day, cat: 'etc', title: '', amount: 0, payer: (people[0] || {}).id, members: people.map(p => p.id) }] });
+      const updateExpense = ne => set({ expenses: expenses.map(e => e.id === ne.id ? ne : e) });
+
+      const message = [
+        `🏕️ ${title} 정산`,
+        `총 ${won(total)} · ${people.length}명`,
+        '',
+        ...days.flatMap(d => [`[${d}일차]`, ...expenses.filter(e => e.day === d && e.amount).map(e =>
+          `${CATS[e.cat].emoji} ${e.title || CATS[e.cat].label} ${won(e.amount)} (${nameOf(e.payer)} 결제, ${e.members.length}명)`)]),
+        '',
+        '💸 보내 주세요',
+        ...(result.transfers.length ? result.transfers.map(t => `${nameOf(t.from)} → ${nameOf(t.to)} ${won(t.amount)}`) : ['정산할 돈이 없어요!']),
+        '',
+        unit > 1 ? `${unit.toLocaleString()}원 단위로 올렸어요. 남는 돈은 받는 사람 몫 🙏` : '',
+        '흔적은 남기지 말고, 돈은 남김없이 🌲',
+      ].filter((l, k, arr) => !(l === '' && arr[k - 1] === '')).join('\n').trim();
+
+      const copy = async () => {
+        try { await navigator.clipboard.writeText(message); }
+        catch (e) {
+          const t = document.createElement('textarea'); t.value = message; document.body.appendChild(t); t.select();
+          document.execCommand('copy'); t.remove();
+        }
+        setCopied(true); setTimeout(() => setCopied(false), 1800);
+      };
+
+      return (
+        <div className="min-h-screen pb-16">
+          <Header title={title} onTitle={v => set({ title: v })} total={total} count={people.length} />
+          <main className="max-w-3xl mx-auto px-4 -mt-5 space-y-4">
+
+            <Section step="①" title="누가 갔나요?" desc="모임 사람 이름(별명)을 적어요.">
+              <PeopleEditor people={people} setPeople={p => set({ people: p })} onRemove={removePerson} />
+            </Section>
+
+            <Section step="②" title="어디에 썼나요?" desc="지출마다 결제한 사람과 함께한 사람을 골라요.">
+              {people.length === 0 ? <p className="text-stone-400 text-sm">먼저 사람을 추가해 주세요.</p> : (
+                <div className="space-y-5">
+                  {Array.from({ length: maxDay }, (_, k) => k + 1).map(d => {
+                    const list = expenses.filter(e => e.day === d);
+                    const sum = list.reduce((a, e) => a + (Number(e.amount) || 0), 0);
+                    return (
+                      <div key={d}>
+                        <div className="flex items-baseline justify-between mb-2">
+                          <h3 className="font-bold text-emerald-800">{d}일차</h3>
+                          <span className="text-sm text-stone-500">{won(sum)}</span>
+                        </div>
+                        <div className="space-y-3">
+                          {list.map(e => <ExpenseCard key={e.id} e={e} people={people} onChange={updateExpense}
+                            onRemove={() => set({ expenses: expenses.filter(x => x.id !== e.id) })} />)}
+                          <Button variant="secondary" className="w-full border-dashed" onClick={() => addExpense(d)}>+ {d}일차 지출 추가</Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <Button variant="ghost" className="w-full" onClick={() => addExpense(maxDay + 1)}>+ {maxDay + 1}일차 만들기</Button>
+                </div>
+              )}
+            </Section>
+
+            <Section step="③" title="누가 누구에게 얼마?"
+              right={
+                <select value={unit} onChange={e => set({ unit: Number(e.target.value) })} aria-label="올림 단위"
+                  className="text-sm rounded-xl border border-stone-300 bg-white px-2 py-1">
+                  {[1, 10, 100, 1000].map(u => <option key={u} value={u}>{u.toLocaleString()}원 단위 올림</option>)}
+                </select>
+              }>
+              {result.transfers.length === 0 ? (
+                <p className="text-stone-400 text-sm py-4 text-center">보낼 돈이 없어요. 지출을 넣어 보세요.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {result.transfers.map((t, k) => (
+                    <li key={k} className="flex items-center gap-3 bg-emerald-50 rounded-xl px-4 py-3">
+                      <span className="font-bold">{nameOf(t.from)}</span>
+                      <span className="text-emerald-600" aria-hidden>→</span>
+                      <span className="font-bold">{nameOf(t.to)}</span>
+                      <span className="ml-auto text-lg font-extrabold text-emerald-800">{won(t.amount)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <details className="mt-4">
+                <summary className="text-sm text-stone-500 cursor-pointer">사람별 자세히 보기</summary>
+                <div className="mt-2"><ResultTable people={people} result={result} /></div>
+              </details>
+            </Section>
+
+            <Section step="④" title="단톡방에 보내기" desc="아래 문구를 복사해 단톡방에 붙여 넣어요.">
+              <pre className="font-sans whitespace-pre-wrap text-sm leading-relaxed bg-stone-50 border border-stone-200 rounded-xl p-3 max-h-72 overflow-auto">{message}</pre>
+              <div className="flex gap-2 mt-3">
+                <Button size="lg" className="flex-1" onClick={copy}>{copied ? '복사했어요 ✓' : '정산 문구 복사'}</Button>
+                <Button variant="secondary" size="lg" onClick={() => setConfirmReset(true)}>새 모임</Button>
+              </div>
+            </Section>
+
+            <p className="text-center text-xs text-stone-400">입력한 내용은 이 기기에만 저장돼요.</p>
+          </main>
+
+          <Modal isOpen={confirmReset} onClose={() => setConfirmReset(false)} title="새 모임을 시작할까요?">
+            <p className="text-sm text-stone-500 mb-4">지금 적은 사람과 지출이 지워지고 예시 모임으로 돌아가요.</p>
+            <div className="flex gap-2 justify-end">
+              <Button variant="secondary" onClick={() => setConfirmReset(false)}>취소</Button>
+              <Button variant="danger" onClick={() => { setState(SAMPLE()); setConfirmReset(false); }}>지우기</Button>
+            </div>
+          </Modal>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🚀 App
+    // ========================================
+    function App() { return <DutchPay />; }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
