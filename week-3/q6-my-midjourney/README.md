@@ -12,7 +12,7 @@
 
 | 항목 | 포인트 | 기준 | 근거 | 상태 |
 |---|---:|---|---|:-:|
-| 기본 완료 | 10pt | 제출물을 기한 내 제출 (다음 주 화요일 오후 11:59) | 아래 ├ 항목이 모두 채워지고 Push하면 완료 | ⏳ |
+| 기본 완료 | 10pt | 제출물을 기한 내 제출 (다음 주 화요일 오후 11:59) | 아래 ├ 필수 제출물 4가지를 모두 넣고 2026-12-13에 GitHub [`week-3/q6-my-midjourney`](https://github.com/dslee4947-code/harbor.school_doo/tree/week-3/q6-my-midjourney/week-3/q6-my-midjourney) 브랜치로 Push (기한 전) | ✅ |
 | ├ 앱 코드 | | `server.js`, `index.html`, `package.json` | [server.js](server.js) — `POST /api/imagine`, `GET /api/gallery` · [index.html](index.html) — 입력창, Imagine 버튼, 격자 갤러리 · [package.json](package.json) | ✅ |
 | ├ 마음에 드는 그림 3장 + 프롬프트 | | `prompts.md` | [prompts.md](prompts.md) — 은하수 촬영(No.03), 오름 노을(No.07), 백두대간 지도 스케치(No.12) 3장과 전체 프롬프트, 고른 이유 | ✅ |
 | ├ 갤러리 10장 이상 화면 스크린샷 | | 그림 10장 이상 | [screenshots/site-desktop.png](screenshots/site-desktop.png) — 앨범에 11장 (「11/36」 카운터) · [모바일](screenshots/site-mobile.png) | ✅ |
@@ -27,7 +27,7 @@
 | 기본 + 활용/창의성 | 15~20pt |
 | 올클리어 (전항목 달성) | 25pt |
 
-남은 일: Push → 단톡방에 3장(No.03, No.07, No.12) 자랑하고 리액션하기
+남은 일: 강의실에 저장소 주소 등록 → 단톡방에 3장(No.03, No.07, No.12) 자랑하고 리액션하기
 
 ## 파일
 
