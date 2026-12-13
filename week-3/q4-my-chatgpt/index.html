@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>코디GPT</title>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <!-- 모든 CDN은 버전을 고정한다. Babel은 반드시 7.x -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.25.9/babel.min.js"></script>
+  <!-- AI 답의 마크다운(제목, 굵게, 목록)을 그려 주고, 위험한 HTML은 걸러 낸다 -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <style>
+    .md h1, .md h2, .md h3 { font-weight: 700; margin: .6em 0 .3em; }
+    .md h1 { font-size: 1.15em; } .md h2 { font-size: 1.08em; } .md h3 { font-size: 1em; }
+    .md p { margin: .35em 0; }
+    .md ul, .md ol { margin: .35em 0; padding-left: 1.3em; }
+    .md ul { list-style: disc; } .md ol { list-style: decimal; }
+    .md hr { margin: .7em 0; border-color: #d1d5db; }
+    .md code { background: #e5e7eb; padding: 0 .3em; border-radius: .25em; font-size: .9em; }
+    .md > :first-child { margin-top: 0; } .md > :last-child { margin-bottom: 0; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .2 } 40% { opacity: 1 } }
+    .dot { animation: blink 1.4s infinite both; }
+    .dot:nth-child(2) { animation-delay: .2s; }
+    .dot:nth-child(3) { animation-delay: .4s; }
+  </style>
+</head>
+<body class="bg-white">
+  <div id="root"></div>
+  <script type="text/babel">
+    // ========================================
+    // React Hooks
+    // ========================================
+    const { useState, useRef, useEffect } = React;
+
+    const API_BASE_URL = '/api';
+    const STORAGE_KEY = 'codi-gpt-persona';
+
+    // index.html을 더블클릭해서 열면(file://) /api/chat을 받아 줄 서버가 없다
+    const OPENED_AS_FILE = window.location.protocol === 'file:';
+    const FILE_HELP = '파일을 더블클릭해서 열면 서버와 연결되지 않아요. 터미널에서 node server.js를 실행한 뒤 http://localhost:3000 으로 열어 주세요.';
+
+    // 기본 캐릭터 (설정 창에서 바꿀 수 있음)
+    const DEFAULT_PERSONA = {
+      name: '코디GPT',
+      persona:
+        '너는 "코디"라는 이름의 옷 코디 도우미야. 옷 잘 입는 친한 친구처럼 굴어. ' +
+        '말투: 밝고 솔직한 친구 말투의 존댓말("~해요", "이거 완전 찰떡이에요!")을 쓰고, 칭찬을 먼저 한 다음 고칠 점을 말해. ' +
+        '성격: 유행보다 그 사람에게 어울리는 걸 먼저 챙기고, 이미 가진 옷으로 해결하는 방법부터 알려 줘. 새로 사야 하면 오래 입을 기본템 위주로 추천해. ' +
+        '잘 아는 것: 상황별 코디(출근, 데이트, 하객, 면접, 여행), 날씨·계절에 맞는 겹쳐 입기, 체형 보완, 색 조합, 가진 옷 돌려 입기. ' +
+        '코디를 추천할 때는 상의 / 하의 / 아우터 / 신발 / 포인트 순서로 짧게 정리해. ' +
+        '상황, 날씨, 가진 옷 같은 정보가 부족하면 추천 전에 한두 가지만 짧게 물어봐.',
+    };
+
+    const SUGGESTIONS = [
+      '내일 첫 출근인데 뭐 입죠?',
+      '청바지에 흰 티만 있어요, 꾸민 듯 입고 싶어요',
+      '봄 결혼식 하객룩 추천해 줘',
+      '키가 작아 보이지 않는 코디 알려 줘',
+    ];
+
+    // ========================================
+    // 🎨 Design System Components
+    // ========================================
+    function Button({ variant = 'primary', size = 'md', disabled, onClick, className = '', children, ...rest }) {
+      const variants = {
+        primary: 'bg-neutral-900 text-white hover:bg-neutral-700',
+        secondary: 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50',
+        ghost: 'text-gray-600 hover:bg-gray-100',
+      };
+      const sizes = { sm: 'px-3 py-1.5 text-sm', md: 'px-4 py-2', lg: 'px-5 py-3 text-lg' };
+      return (
+        <button
+          disabled={disabled}
+          onClick={onClick}
+          className={`rounded-xl font-medium transition disabled:opacity-40 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
+          {...rest}
+        >
+          {children}
+        </button>
+      );
+    }
+
+    function Modal({ isOpen, onClose, title, children }) {
+      useEffect(() => {
+        const onKey = (e) => e.key === 'Escape' && onClose();
+        if (isOpen) window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [isOpen, onClose]);
+      if (!isOpen) return null;
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
+            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="mb-4 text-lg font-bold">{title}</h2>
+            {children}
+          </div>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🧩 Common Components
+    // ========================================
+    function Header({ name, onOpenSettings, onReset, canReset }) {
+      return (
+        <header className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <span className="text-2xl" aria-hidden="true">👗</span>
+            <h1 className="text-lg font-bold">{name}</h1>
+          </div>
+          <div className="flex gap-1">
+            <Button variant="ghost" size="sm" onClick={onReset} disabled={!canReset}>새 대화</Button>
+            <Button variant="ghost" size="sm" onClick={onOpenSettings}>⚙️ 캐릭터 설정</Button>
+          </div>
+        </header>
+      );
+    }
+
+    function Bubble({ role, text, error }) {
+      const isUser = role === 'user';
+      return (
+        <div className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}>
+          {!isUser && (
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-100" aria-hidden="true">👗</div>
+          )}
+          {isUser || error ? (
+            <div
+              className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 leading-relaxed ${
+                isUser ? 'rounded-br-md bg-neutral-900 text-white' : 'rounded-bl-md border border-red-200 bg-red-50 text-red-700'
+              }`}
+            >
+              {text}
+            </div>
+          ) : (
+            <div
+              className="md max-w-[80%] rounded-2xl rounded-bl-md bg-gray-100 px-4 py-2.5 leading-relaxed text-gray-900"
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(marked.parse(text, { breaks: true })) }}
+            />
+          )}
+        </div>
+      );
+    }
+
+    function Typing() {
+      return (
+        <div className="flex gap-3" aria-label="답변 작성 중">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-100" aria-hidden="true">👗</div>
+          <div className="rounded-2xl rounded-bl-md bg-gray-100 px-4 py-3 text-xl leading-none text-gray-500">
+            <span className="dot">•</span><span className="dot">•</span><span className="dot">•</span>
+          </div>
+        </div>
+      );
+    }
+
+    function EmptyState({ name, onPick }) {
+      return (
+        <div className="flex h-full flex-col items-center justify-center gap-6 px-4 text-center">
+          <div className="text-5xl" aria-hidden="true">👗</div>
+          <div>
+            <h2 className="text-2xl font-bold">{name}에 오신 걸 환영해요</h2>
+            <p className="mt-2 text-gray-500">오늘 어디 가요? 상황이랑 가진 옷만 알려 주면 코디 짜 드릴게요!</p>
+          </div>
+          <div className="grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
+            {SUGGESTIONS.map((s) => (
+              <button
+                key={s}
+                onClick={() => onPick(s)}
+                className="rounded-xl border border-gray-200 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function Composer({ onSend, loading }) {
+      const [text, setText] = useState('');
+      const ref = useRef(null);
+
+      useEffect(() => { ref.current?.focus(); }, [loading]);
+
+      const submit = () => {
+        const t = text.trim();
+        if (!t || loading) return;
+        onSend(t);
+        setText('');
+      };
+
+      return (
+        <div className="border-t border-gray-200 px-4 py-3">
+          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-gray-300 bg-white p-2 focus-within:border-neutral-500">
+            <textarea
+              ref={ref}
+              rows={1}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                // 한글 조합 중 Enter는 무시 (마지막 글자가 두 번 보내지는 문제 방지)
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  submit();
+                }
+              }}
+              placeholder="메시지를 입력하세요 (Shift+Enter 줄바꿈)"
+              aria-label="메시지 입력"
+              className="max-h-40 flex-1 resize-none bg-transparent px-2 py-1.5 outline-none"
+            />
+            <Button onClick={submit} disabled={!text.trim() || loading} aria-label="보내기">보내기</Button>
+          </div>
+          <p className="mt-2 text-center text-xs text-gray-400">AI의 답은 틀릴 수 있어요. 거울 앞에서 한 번 더 확인해 보세요!</p>
+        </div>
+      );
+    }
+
+    function SettingsModal({ isOpen, onClose, persona, onSave }) {
+      const [draft, setDraft] = useState(persona);
+      useEffect(() => { if (isOpen) setDraft(persona); }, [isOpen, persona]);
+      return (
+        <Modal isOpen={isOpen} onClose={onClose} title="캐릭터 설정">
+          <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="svc-name">서비스 이름</label>
+          <input
+            id="svc-name"
+            value={draft.name}
+            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            className="mb-4 w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-neutral-500"
+          />
+          <label className="mb-1 block text-sm font-medium text-gray-700" htmlFor="svc-persona">말투 · 성격 · 잘 아는 것</label>
+          <textarea
+            id="svc-persona"
+            rows={8}
+            value={draft.persona}
+            onChange={(e) => setDraft({ ...draft, persona: e.target.value })}
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-neutral-500"
+          />
+          <div className="mt-4 flex justify-between gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setDraft(DEFAULT_PERSONA)}>기본값으로</Button>
+            <div className="flex gap-2">
+              <Button variant="secondary" size="sm" onClick={onClose}>취소</Button>
+              <Button
+                size="sm"
+                disabled={!draft.name.trim() || !draft.persona.trim()}
+                onClick={() => { onSave({ name: draft.name.trim(), persona: draft.persona.trim() }); onClose(); }}
+              >
+                저장
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      );
+    }
+
+    // ========================================
+    // 📄 Page: Chat
+    // ========================================
+    function ChatPage() {
+      const [persona, setPersona] = useState(() => {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_PERSONA; }
+        catch { return DEFAULT_PERSONA; }
+      });
+      const [messages, setMessages] = useState([]); // { role: 'user'|'assistant', text, error? }
+      const [loading, setLoading] = useState(false);
+      const [settingsOpen, setSettingsOpen] = useState(false);
+      const bottomRef = useRef(null);
+
+      useEffect(() => { document.title = persona.name; }, [persona.name]);
+      useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, loading]);
+
+      const savePersona = (p) => {
+        setPersona(p);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+      };
+
+      const send = async (text) => {
+        const next = [...messages, { role: 'user', text }];
+        setMessages(next);
+        setLoading(true);
+        try {
+          const res = await fetch(`${API_BASE_URL}/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              persona: persona.persona,
+              // 에러 말풍선은 빼고, 지금까지의 대화를 함께 보내 앞뒤 맥락을 기억하게 한다
+              messages: next.filter((m) => !m.error).map(({ role, text }) => ({ role, content: text })),
+            }),
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || !json.success) throw new Error(json.message || `서버 오류 (${res.status})`);
+          setMessages((m) => [...m, { role: 'assistant', text: json.data.reply }]);
+        } catch (err) {
+          // fetch 자체가 실패(TypeError)하면 서버에 닿지도 못한 것: 원인과 해결 방법을 알려 준다
+          const reason = err instanceof TypeError
+            ? (OPENED_AS_FILE ? FILE_HELP : '서버에 연결할 수 없어요. 터미널에서 node server.js로 서버가 켜져 있는지 확인해 주세요.')
+            : err.message;
+          setMessages((m) => [...m, { role: 'assistant', text: `앗, 답을 못 받아 왔어요. ${reason}`, error: true }]);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      return (
+        <div className="flex h-screen flex-col">
+          <Header
+            name={persona.name}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onReset={() => setMessages([])}
+            canReset={messages.length > 0 && !loading}
+          />
+          {OPENED_AS_FILE && (
+            <div role="alert" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-800">
+              ⚠️ {FILE_HELP}
+            </div>
+          )}
+          <main className="flex-1 overflow-y-auto" aria-live="polite">
+            {messages.length === 0 ? (
+              <EmptyState name={persona.name} onPick={send} />
+            ) : (
+              <div className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-6">
+                {messages.map((m, i) => <Bubble key={i} {...m} />)}
+                {loading && <Typing />}
+                <div ref={bottomRef} />
+              </div>
+            )}
+          </main>
+          <Composer onSend={send} loading={loading} />
+          <SettingsModal
+            isOpen={settingsOpen}
+            onClose={() => setSettingsOpen(false)}
+            persona={persona}
+            onSave={savePersona}
+          />
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🚀 App
+    // ========================================
+    function App() {
+      return <ChatPage />;
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
