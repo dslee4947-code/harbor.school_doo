@@ -1,0 +1,6 @@
+# API 키 (절대 올리지 않음)
+.env
+.env.*
+
+# npm install 로 다시 받을 수 있는 폴더
+node_modules/

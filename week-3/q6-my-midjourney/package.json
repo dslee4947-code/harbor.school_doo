@@ -1,0 +1,16 @@
+{
+  "name": "q6-my-midjourney",
+  "version": "1.0.0",
+  "private": true,
+  "description": "나만의 미드저니: 프롬프트를 쓰면 AI가 그림을 그려 갤러리에 쌓아 주는 앱",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
