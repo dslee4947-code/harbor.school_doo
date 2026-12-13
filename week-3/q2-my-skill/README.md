@@ -12,13 +12,13 @@
 | 에이전트 활용 | 5pt | 에이전트와 2회 이상 대화하며 결과물을 개선한 흔적 | 아래 [만든 과정](#만든-과정) — 시험 결과를 보고 quest-readme를 고치고, 진행 확인 스크립트의 버그 2개를 고침 | ✅ |
 | 창의성 | 5pt | 쓸모 있는 아이디어, 알아서 잘 불려 나오는 설명, 친절한 README | 실제로 매주 반복하던 일을 스킬로 만듦. 스킬 4개가 퀘스트의 시작 → 진행 → 마무리를 나눠 맡음. 설명마다 내가 실제로 하는 말을 넣음. 노션 페이지가 잘려 읽히는 문제의 해결법을 참고 파일로 넣음 | ✅ |
 | 공유 보너스 | 5pt | 단톡방 공유 + 다른 수강생 결과물에 리액션 | | ⏳ |
-| 내 스킬 결과물 스크린샷 | | 1장 이상 | | ⏳ |
+| 내 스킬 결과물 스크린샷 | | 1장 이상 | [chat-02](screenshots/chat-02-role-asked-new-skills.png) 맨 위 — role-check 스킬이 작업 전에 역할·전문 분야를 묻고 "수업 조교 · Claude Code 스킬"로 답한 화면 | ✅ |
 | 다른 수강생 스킬 사용 스크린샷 | | 1장 이상 | | ⏳ |
-| 에이전트 대화 스크린샷 (필수) | | 최소 1장 | | ⏳ |
+| 에이전트 대화 스크린샷 (필수) | | 최소 1장 | 2장 — 아래 [에이전트와 나눈 대화](#에이전트와-나눈-대화) | ✅ |
 
 남은 일:
-- 새 대화에서 스킬을 3번 써 보기. 그중 1번은 스킬 이름 없이 "README 써줘"로 불러 보기
-- 스크린샷 넣기: 내 스킬 결과물, 다른 수강생 스킬 사용, 에이전트와의 대화 (`screenshots/`에 넣고 "스크린샷 추가했어"라고 말하기)
+- 새 대화에서 스킬을 3번 써 보기. 그중 1번은 스킬 이름 없이 "README 써줘"로 불러 보기 (quest-readme 결과 화면도 캡처해 두면 좋음)
+- 다른 수강생 스킬을 써 본 화면 캡처해서 `screenshots/`에 넣기
 - 단톡방에 소개하고 다른 수강생 스킬 하나 써 보고 후기 남기기
 - Commit, Push 하고 강의실에 저장소 주소 등록
 
@@ -48,7 +48,7 @@
 | [quest-screenshots/SKILL.md](quest-screenshots/SKILL.md) | 캡처 찾기 → 열어서 확인 → 이름 규칙 → README 고치기 |
 | [quest-progress/SKILL.md](quest-progress/SKILL.md) | 점검 순서와 보고 모양 |
 | [quest-progress/scripts/progress.py](quest-progress/scripts/progress.py) | 퀘스트 폴더를 훑어 ✅/⏳, 깨진 링크, 커밋·푸시 상태를 세는 스크립트 |
-| [screenshots/](screenshots/) | 결과물, 대화 화면 (추가 예정) |
+| [screenshots/](screenshots/) | 에이전트와의 대화 화면 2장 |
 
 ## 대표 스킬: quest-readme
 
@@ -81,6 +81,20 @@ https://github.com/dslee4947-code/harbor.school_doo 저장소의 week-3/q2-my-sk
 1. `week-3/q1-drama-posters 퀘스트 README 써줘` — quest-readme가 폴더를 보고 README를 새로 씁니다.
 2. `스크린샷 추가했어, README 업데이트해줘` — quest-screenshots가 새 캡처를 열어 보고 이름을 붙여 대화 섹션에 넣고, 근거 표의 ⏳를 ✅로 바꿉니다.
 3. `이번 주 과제 어디까지 했어?` — quest-progress가 퀘스트별 ✅/⏳와 남은 일을 표로 보여 주고, 급한 순서로 다음 할 일을 알려 줍니다.
+
+## 에이전트와 나눈 대화
+
+### 1. "작업 전에 역할과 전문 분야를 먼저 물어봐 줘" → role-check 스킬 만들기
+
+작업을 시작하기 전에 Claude가 어떤 역할로, 어떤 분야의 전문가로 일할지 먼저 묻는 스킬을 만들어 달라고 요청했습니다. 에이전트가 role-check 스킬을 만들고 동작 방식을 설명했습니다. 언제 묻는지, 선택지를 어떻게 보여 주는지, 언제는 묻지 않는지를 알려 줬습니다. 스킬은 "항상" 불려 나온다는 보장이 없다는 한계도 함께 알려 줬습니다.
+
+![role-check 스킬 만들기 요청과 결과](screenshots/chat-01-make-role-check.png)
+
+### 2. 스크린샷·진행 확인 스킬 요청 → role-check가 먼저 역할을 물음
+
+"스크린샷 업데이트와 과제 진행 확인도 스킬로 넣어 줘"라고 요청했습니다. 그러자 방금 만든 role-check 스킬대로 에이전트가 먼저 역할과 전문 분야를 물었습니다. "수업 조교 · Claude Code 스킬"을 고른 뒤 quest-screenshots와 quest-progress를 만들었습니다. 진행 확인 스크립트를 실제 저장소에 돌려 보다가 버그 2개를 찾아 고친 과정도 보입니다.
+
+![역할 질문과 새 스킬 2개 만들기](screenshots/chat-02-role-asked-new-skills.png)
 
 ## 만든 과정
 
