@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D 포스터 — 아메리카노 한 잔이요</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0b1520; overflow: hidden; }
+  body { display: grid; place-items: center; font-family: 'Noto Sans KR', sans-serif; color: #f6eddf; }
+  .poster {
+    position: relative; aspect-ratio: 2 / 3; height: min(100vh, 150vw); max-width: 100vw; overflow: hidden; container-type: size;
+    background: radial-gradient(120% 70% at 80% 10%, #f3c77a 0%, #a8622f 28%, #24364b 62%, #0b1520 100%);
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  .top { position: absolute; bottom: 7%; left: 0; right: 0; text-align: center; pointer-events: none; }
+  .order { font-family: 'Noto Serif KR', serif; font-size: 2.75cqh; text-shadow: 0 2px 12px rgba(0,0,0,.6); transition: opacity .5s; }
+  .count { margin-top: .6em; font-size: 1.54cqh; letter-spacing: .4em; opacity: .75; }
+  .titles { position: absolute; left: 0; right: 0; top: 7%; text-align: center; pointer-events: none; text-shadow: 0 2px 18px rgba(0,0,0,.75); }
+  .copy { font-family: 'Noto Serif KR', serif; font-size: 2.53cqh; letter-spacing: .08em; margin-bottom: .7em; }
+  .title { font-family: 'Noto Serif KR', serif; font-weight: 900; font-size: 5.8cqh; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
+  .title small { display: block; font-size: .32em; font-weight: 400; letter-spacing: .5em; margin-top: .8em; opacity: .8; }
+  .hint { position: absolute; bottom: 1.6%; left: 0; right: 0; text-align: center; font-size: 1.54cqh; opacity: .7; pointer-events: none; }
+  .fallback { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 20%; font-size: 2.4cqh; opacity: .8; }
+</style>
+</head>
+<body>
+<div class="poster" id="poster">
+  <div class="top">
+    <p class="order" id="order">"아메리카노 두 잔이랑요…"</p>
+    <p class="count" id="count">2015 · 두 잔</p>
+  </div>
+  <div class="titles">
+    <p class="copy">한 잔이 이렇게 어렵네.</p>
+    <h1 class="title">아메리카노 한 잔이요<small>6부작 휴먼 멜로</small></h1>
+  </div>
+  <p class="hint">끌어서 돌려 보고, 누르면 한 잔이 됩니다</p>
+  <p class="fallback" id="fallback">3D 그림을 불러오지 못했어요.<br>인터넷에 연결된 브라우저에서 열어 주세요.</p>
+</div>
+
+<script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const poster = document.getElementById('poster');
+const orderEl = document.getElementById('order');
+const countEl = document.getElementById('count');
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+} catch (err) {
+  document.getElementById('fallback').innerHTML = '이 브라우저에서는 3D(WebGL)가 꺼져 있어요.<br>크롬이나 엣지에서 열어 주세요.';
+  document.getElementById('fallback').style.display = 'grid';
+  throw err;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+poster.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 2 / 3, 0.1, 100);
+camera.position.set(0, 4.6, 15);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.3, 0);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.enableZoom = false;
+controls.minPolarAngle = Math.PI * 0.25;
+controls.maxPolarAngle = Math.PI * 0.48;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.8;
+
+// 빛: 따뜻한 해돋이(그때) + 차가운 겨울빛(지금)
+scene.add(new THREE.HemisphereLight(0xcfe4f5, 0x2b1a12, 0.55));
+const warm = new THREE.DirectionalLight(0xffc77a, 2.2);
+warm.position.set(4, 6, 3);
+warm.castShadow = true;
+warm.shadow.mapSize.set(1024, 1024);
+warm.shadow.radius = 4;
+scene.add(warm);
+const cold = new THREE.DirectionalLight(0x8fbde6, 1.4);
+cold.position.set(-5, 3, -4);
+scene.add(cold);
+
+// 콘솔 바닥
+const consoleMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1f, roughness: 0.6, metalness: 0.2 });
+const base = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.5, 3), consoleMat);
+base.position.y = -0.25;
+base.receiveShadow = true;
+scene.add(base);
+
+// 컵홀더 두 개
+const holderMat = new THREE.MeshStandardMaterial({ color: 0x0c0c10, roughness: 0.9 });
+const rimMat = new THREE.MeshStandardMaterial({ color: 0x555a63, roughness: 0.3, metalness: 0.8 });
+const holderX = [-1.1, 1.1];
+holderX.forEach(x => {
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.02, 48), holderMat);
+  hole.position.set(x, 0.011, 0);
+  scene.add(hole);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.05, 12, 48), rimMat);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(x, 0.02, 0);
+  scene.add(rim);
+});
+
+// 조수석 컵홀더의 "내 자리" 하트 스티커
+const heartShape = new THREE.Shape();
+heartShape.moveTo(0, -0.12);
+heartShape.bezierCurveTo(-0.22, 0.02, -0.12, 0.2, 0, 0.08);
+heartShape.bezierCurveTo(0.12, 0.2, 0.22, 0.02, 0, -0.12);
+const heart = new THREE.Mesh(new THREE.ShapeGeometry(heartShape), new THREE.MeshStandardMaterial({ color: 0xff8c94, roughness: 0.5, side: THREE.DoubleSide }));
+heart.rotation.x = -Math.PI / 2;
+heart.position.set(1.1, 0.03, 0.95);
+heart.scale.setScalar(1.6);
+scene.add(heart);
+
+// 종이컵 (회전체)
+function makeCup(sleeveColor) {
+  const g = new THREE.Group();
+  const pts = [];
+  for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector2(0.52 + t * 0.16, t * 2.1)); }
+  const cupMat = new THREE.MeshStandardMaterial({ color: 0xf7f1e6, roughness: 0.55, side: THREE.DoubleSide });
+  const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 48), cupMat);
+  body.castShadow = true;
+  g.add(body);
+  const bottom = new THREE.Mesh(new THREE.CircleGeometry(0.52, 48), cupMat);
+  bottom.rotation.x = -Math.PI / 2;
+  g.add(bottom);
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.645, 0.6, 0.62, 48, 1, true), new THREE.MeshStandardMaterial({ color: sleeveColor, roughness: 0.85, side: THREE.DoubleSide }));
+  sleeve.position.y = 1.0;
+  g.add(sleeve);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 0.18, 48), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }));
+  lid.position.y = 2.18;
+  lid.castShadow = true;
+  g.add(lid);
+  const lidTop = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 0.1, 48), new THREE.MeshStandardMaterial({ color: 0xf0f0f0, roughness: 0.35 }));
+  lidTop.position.y = 2.3;
+  g.add(lidTop);
+  return g;
+}
+const myCup = makeCup(0x8a4b1f);
+myCup.position.x = holderX[0];
+scene.add(myCup);
+const herCup = makeCup(0xb5653a);
+herCup.position.x = holderX[1];
+herCup.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; } });
+scene.add(herCup);
+
+// 김 (입자)
+const steamTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  const grd = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,255,255,.9)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+})();
+function makeSteam(cup) {
+  const n = 26, geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), life = [];
+  for (let i = 0; i < n; i++) life.push(Math.random());
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({ map: steamTex, size: 0.45, transparent: true, opacity: 0.35, depthWrite: false });
+  const pts = new THREE.Points(geo, mat);
+  scene.add(pts);
+  return { cup, pos, life, geo, mat };
+}
+const steams = [makeSteam(myCup), makeSteam(herCup)];
+
+// 누르면: 두 잔 ↔ 한 잔
+let single = false, fade = 1, downAt = null;
+renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return; // 끌기와 구분
+  single = !single;
+  orderEl.textContent = single ? '"…아, 한 잔이요."' : '"아메리카노 두 잔이랑요…"';
+  countEl.textContent = single ? '2026 · 한 잔' : '2015 · 두 잔';
+});
+
+function resize() {
+  const r = poster.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+const warmColor = new THREE.Color(0xffc77a), coldColor = new THREE.Color(0xbad7f0);
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  fade += ((single ? 0 : 1) - fade) * 0.06;
+  herCup.position.set(holderX[1] + (1 - fade) * 0.4, (1 - fade) * 0.8, 0);
+  herCup.traverse(o => { if (o.material) o.material.opacity = fade; });
+  herCup.visible = fade > 0.02;
+  warm.color.copy(coldColor).lerp(warmColor, fade);
+  warm.intensity = 1.4 + fade * 0.8;
+  poster.style.filter = `saturate(${0.8 + fade * 0.25}) hue-rotate(${(1 - fade) * -12}deg)`;
+
+  steams.forEach((s, si) => {
+    const alpha = si === 1 ? fade : 1;
+    s.mat.opacity = 0.35 * alpha;
+    for (let i = 0; i < s.life.length; i++) {
+      s.life[i] += dt * (0.25 + (i % 5) * 0.03);
+      if (s.life[i] > 1) s.life[i] -= 1;
+      const t = s.life[i];
+      s.pos[i * 3] = s.cup.position.x + Math.sin(t * 6 + i) * 0.18 * t;
+      s.pos[i * 3 + 1] = s.cup.position.y + 2.4 + t * 2.2;
+      s.pos[i * 3 + 2] = Math.cos(t * 5 + i * 2) * 0.12 * t;
+    }
+    s.geo.attributes.position.needsUpdate = true;
+  });
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+<script>
+  // CDN을 못 불러오면 안내 문구를 보여 준다
+  setTimeout(() => { if (!document.querySelector('.poster canvas')) document.getElementById('fallback').style.display = 'grid'; }, 4000);
+</script>
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>아메리카노 한 잔이요 — 공식 홈페이지</title>
+<meta name="description" content="10년 동안 두 잔을 주문하던 남자가, 처음으로 한 잔을 주문하는 이야기. 6부작 휴먼 멜로.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  /* OTT 앱 작품 상세 화면 스타일: 검은 바탕, 빨간 포인트 색, 가로로 넘기는 줄 */
+  :root {
+    --bg: #000; --s1: #141414; --s2: #1f1f1f; --s3: #2b2b2b;
+    --text: #fff; --sub: #a3a3a3; --mute: #6b6b6b; --line: #2a2a2a;
+    --red: #ff153c; --red-dark: #d10f30;
+    --warm: #e9b04f; --cold: #9cc3e2;
+    --sans: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    --serif: 'Noto Serif KR', serif;
+    --pad: clamp(18px, 4vw, 60px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 120px; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+  img, video, iframe, svg { display: block; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* ---------- 위쪽 메뉴 ---------- */
+  .gnb { position: fixed; top: 0; left: 0; right: 0; z-index: 60; height: 68px; display: flex; align-items: center; gap: 40px; padding: 0 var(--pad); background: linear-gradient(to bottom, rgba(0,0,0,.85), rgba(0,0,0,0)); transition: background .3s; }
+  .gnb.solid { background: #000; }
+  .wordmark { font-family: var(--serif); font-weight: 900; font-size: 20px; letter-spacing: -.03em; white-space: nowrap; }
+  .wordmark b { color: var(--red); }
+  .gnb nav { display: flex; gap: 28px; font-size: 16px; font-weight: 700; }
+  .gnb nav a { color: #d6d6d6; transition: color .2s; }
+  .gnb nav a:hover { color: #fff; }
+  .gnb .right { margin-left: auto; display: flex; align-items: center; gap: 22px; }
+  .gnb .right svg { width: 24px; height: 24px; }
+  .profile { width: 30px; height: 30px; border-radius: 4px; background: linear-gradient(135deg, var(--warm), var(--red)); display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #000; }
+
+  /* ---------- 작품 첫 화면 ---------- */
+  .detail { position: relative; min-height: min(92vh, 860px); display: flex; align-items: flex-end; padding: 120px var(--pad) 56px; overflow: hidden; }
+  .backdrop { position: absolute; inset: 0 0 0 auto; width: min(72%, 1100px); cursor: zoom-in; }
+  .backdrop .poster { position: absolute; inset: 0; border-radius: 0; box-shadow: none; aspect-ratio: auto; }
+  .backdrop .poster > svg, .backdrop .poster > img, .backdrop .poster > video { object-position: center 60%; }
+  .backdrop .poster .over, .backdrop .poster .badge { display: none; }
+  .backdrop::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to right, #000 0%, rgba(0,0,0,.75) 22%, rgba(0,0,0,0) 55%), linear-gradient(to top, #000 0%, rgba(0,0,0,0) 40%), linear-gradient(to bottom, rgba(0,0,0,.6), rgba(0,0,0,0) 25%); }
+  .backdrop .poster > svg { transform: scale(1.02); }
+  .d-info { position: relative; z-index: 2; max-width: 620px; }
+  .labels { display: flex; gap: 6px; margin-bottom: 18px; }
+  .label { font-size: 12px; font-weight: 800; padding: 3px 7px; border-radius: 3px; background: var(--red); }
+  .label.gray { background: rgba(255,255,255,.18); font-weight: 600; }
+  .d-title { font-family: var(--serif); font-weight: 900; font-size: clamp(42px, 6.4vw, 92px); line-height: 1.02; letter-spacing: -.045em; text-shadow: 0 4px 30px rgba(0,0,0,.6); }
+  .d-title .one { color: var(--warm); }
+  .d-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 20px 0 22px; font-size: 15px; color: #d9d9d9; }
+  .d-meta .dot { width: 2px; height: 2px; background: var(--mute); border-radius: 50%; }
+  .age { font-size: 12px; font-weight: 800; padding: 1px 5px; border: 1.5px solid #e0e0e0; border-radius: 3px; }
+  .actions { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+  .play { display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 34px; border-radius: 4px; background: var(--red); font-size: 17px; font-weight: 800; transition: background .2s; }
+  .play:hover { background: var(--red-dark); }
+  .play svg { width: 18px; height: 18px; }
+  .icon-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 64px; font-size: 12px; color: #d6d6d6; }
+  .icon-btn svg { width: 28px; height: 28px; }
+  .icon-btn.on svg path { fill: var(--red); stroke: var(--red); }
+  .d-copy { font-family: var(--serif); font-size: clamp(17px, 1.6vw, 21px); line-height: 1.6; margin-bottom: 12px; }
+  .d-copy s { color: var(--mute); text-decoration-color: var(--red); }
+  .d-desc { font-size: 15px; color: #cfcfcf; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .d-desc.open { -webkit-line-clamp: unset; }
+  .more { margin-top: 6px; font-size: 14px; color: var(--sub); text-decoration: underline; text-underline-offset: 3px; }
+  .credit { margin-top: 14px; font-size: 14px; color: var(--sub); }
+  .credit b { color: #ddd; font-weight: 600; margin-right: 6px; }
+
+  /* ---------- 탭 ---------- */
+  .tabs { position: sticky; top: 68px; z-index: 50; display: flex; gap: 32px; padding: 0 var(--pad); background: #000; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a { position: relative; padding: 16px 0 14px; font-size: 17px; font-weight: 700; color: var(--mute); white-space: nowrap; transition: color .2s; }
+  .tabs a.on, .tabs a:hover { color: #fff; }
+  .tabs a.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: #fff; }
+
+  .block { padding: 44px var(--pad) 20px; }
+  .block-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .block-head h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .block-head h2 small { font-size: 14px; color: var(--sub); font-weight: 500; margin-left: 8px; }
+  .select { font-size: 14px; color: #ddd; padding: 8px 14px; background: var(--s2); border-radius: 4px; }
+
+  /* ---------- 회차 ---------- */
+  .ep-list { display: flex; flex-direction: column; }
+  .ep { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 22px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; }
+  .thumb .scene { position: absolute; inset: 0; }
+  .thumb .t-no { position: absolute; left: 12px; bottom: 10px; font-family: var(--serif); font-weight: 900; font-size: 38px; line-height: 1; color: rgba(255,255,255,.9); text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  .thumb .t-icon { position: absolute; right: 12px; top: 10px; font-size: 24px; opacity: .9; }
+  .thumb .playo { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .2s; }
+  .thumb .playo span { width: 50px; height: 50px; border-radius: 50%; border: 2px solid #fff; display: grid; place-items: center; font-size: 16px; padding-left: 3px; }
+  .ep:hover .playo { opacity: 1; }
+  .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.25); }
+  .progress i { display: block; height: 100%; background: var(--red); }
+  .ep h3 { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .ep .em { font-size: 13px; color: var(--mute); margin-bottom: 10px; }
+  .ep p { font-size: 14px; color: var(--sub); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ep .q { margin-top: 8px; font-size: 14px; color: #e6e6e6; font-family: var(--serif); }
+  .s-w { background: radial-gradient(80% 90% at 75% 20%, #f7c46d 0%, #b8642c 45%, #3a1f10 100%); }
+  .s-c { background: radial-gradient(80% 90% at 75% 20%, #b9d6ec 0%, #3f6a8f 45%, #0d1a28 100%); }
+  .s-d { background: linear-gradient(120deg, #2d4a66 0%, #8aa9c4 45%, #f2cf8d 100%); }
+
+  /* ---------- 가로 줄 (포스터, 클립) ---------- */
+  .row-wrap { position: relative; }
+  .row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; }
+  .row::-webkit-scrollbar { display: none; }
+  .row > * { scroll-snap-align: start; flex: none; }
+  .arrow { position: absolute; top: 0; bottom: 70px; width: 48px; z-index: 3; display: grid; place-items: center; font-size: 34px; color: #fff; background: linear-gradient(to right, rgba(0,0,0,.85), rgba(0,0,0,0)); opacity: 0; transition: opacity .2s; }
+  .arrow.next { right: calc(var(--pad) * -1); background: linear-gradient(to left, rgba(0,0,0,.85), rgba(0,0,0,0)); }
+  .arrow.prev { left: calc(var(--pad) * -1); }
+  .row-wrap:hover .arrow { opacity: 1; }
+  .arrow[hidden] { display: none; }
+
+  .pcard { width: clamp(220px, 21vw, 300px); }
+  .pcard .poster { font-size: 12px; }
+  .pcard .poster.zoomable { cursor: zoom-in; }
+  .pcard .pinfo { display: flex; justify-content: space-between; align-items: start; gap: 8px; margin-top: 12px; }
+  .pcard h3 { font-size: 16px; font-weight: 700; }
+  .pcard .how { font-size: 13px; color: var(--sub); }
+  .pcard .open { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--s2); display: grid; place-items: center; font-size: 14px; }
+  .pcard .open:hover { background: var(--s3); }
+  .ptag { position: absolute; bottom: 10px; right: 10px; z-index: 3; font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 3px; background: var(--red); pointer-events: none; }
+  .ptag.gray { background: rgba(0,0,0,.65); border: 1px solid rgba(255,255,255,.2); font-weight: 600; }
+
+  /* ---------- 포스터 공통 ---------- */
+  .poster { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 4px; background: #0b1520; container-type: inline-size; }
+  .poster > svg, .poster > img, .poster > video, .poster > iframe { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+  .poster > img, .poster > video { opacity: 0; transition: opacity .6s; }
+  .poster.photo-ready > img, .poster.video-ready > video { opacity: 1; }
+  .poster .over { position: absolute; left: 0; right: 0; top: 0; padding: 10% 6% 34%; text-align: center; pointer-events: none; background: linear-gradient(to bottom, rgba(8,14,22,.8), rgba(8,14,22,.35) 60%, rgba(8,14,22,0)); text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+  .poster .over .pc { font-family: var(--serif); font-weight: 700; font-size: 4.4cqw; line-height: 1.5; margin-bottom: .7em; }
+  .poster .over .pt { font-family: var(--serif); font-weight: 900; font-size: 8.8cqw; line-height: 1.05; letter-spacing: -.03em; white-space: nowrap; }
+  .poster .over .ps { display: block; font-size: 3.2cqw; letter-spacing: .5em; margin-top: 1.1em; opacity: .75; font-family: var(--sans); }
+  .poster .badge { position: absolute; bottom: 10px; left: 10px; font-size: 11px; padding: 3px 8px; border-radius: 3px; background: rgba(0,0,0,.7); pointer-events: none; }
+  .poster.video-ready .badge { display: none; }
+  .moving .band { animation: band 7s ease-in-out infinite; }
+  @keyframes band { 0%, 100% { opacity: .9; } 50% { opacity: .05; } }
+  .moving .push { animation: push 14s ease-in-out infinite; transform-origin: 60% 75%; }
+  @keyframes push { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  .steam { animation: rise 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+  .steam.d2 { animation-delay: 1.3s; }
+  @keyframes rise { 0% { opacity: 0; transform: translateY(8px) scaleY(.8); } 30% { opacity: .75; } 100% { opacity: 0; transform: translateY(-26px) scaleY(1.15); } }
+  .flake { animation: fall linear infinite; }
+  @keyframes fall { from { transform: translateY(-30px); } to { transform: translateY(330px); } }
+
+  /* ---------- 출연 ---------- */
+  .cast { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px 8px; }
+  .cast::-webkit-scrollbar { display: none; }
+  .cast button { flex: none; width: 104px; text-align: center; }
+  .face { position: relative; width: 96px; height: 96px; margin: 0 auto 10px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 30px; font-weight: 800; color: #000; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color .2s; }
+  .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.5); transform-origin: 50% 22%; } /* 상반신 사진에서 얼굴을 크게 */
+  .cast button.on .face { outline-color: var(--red); }
+  .cast .nm { font-size: 15px; font-weight: 700; }
+  .cast .rl { font-size: 12px; color: var(--mute); line-height: 1.4; }
+  .who { margin-top: 18px; display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; padding: 22px 24px; background: var(--s1); border-radius: 6px; }
+  .who .face { width: 120px; height: 120px; margin: 0; font-size: 38px; }
+  .who h3 { font-size: 20px; font-weight: 800; }
+  .who h3 small { font-size: 14px; color: var(--sub); font-weight: 500; margin-left: 8px; }
+  .who .role { color: var(--red); font-size: 14px; font-weight: 600; margin: 2px 0 8px; }
+  .who p { font-size: 15px; color: #cfcfcf; }
+  .who q { display: block; margin-top: 10px; font-family: var(--serif); font-size: 16px; }
+
+  /* ---------- 명대사 클립 ---------- */
+  .clip { width: clamp(260px, 26vw, 360px); }
+  .clip .cv { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 18px 22px; text-align: center; }
+  .clip .cv p { position: relative; font-family: var(--serif); font-weight: 700; font-size: 17px; line-height: 1.5; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  .clip .dur { position: absolute; right: 8px; bottom: 8px; font-size: 11px; padding: 1px 6px; border-radius: 3px; background: rgba(0,0,0,.7); }
+  .clip h3 { margin-top: 10px; font-size: 15px; font-weight: 700; }
+  .clip .cm { font-size: 13px; color: var(--mute); }
+
+  /* ---------- 상세 정보 ---------- */
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .info-table { display: grid; grid-template-columns: 90px 1fr; gap: 12px 16px; font-size: 15px; }
+  .info-table dt { color: var(--mute); }
+  .info-table dd { color: #ddd; }
+  .intent h3 { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+  .intent p { color: var(--sub); font-size: 15px; margin-bottom: 10px; }
+  .intent strong { color: #fff; font-weight: 600; }
+  .motifs { margin-top: 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .motif { background: var(--s1); border-radius: 6px; padding: 18px 20px; }
+  .motif h4 { font-size: 13px; color: var(--mute); font-weight: 600; margin-bottom: 10px; }
+  .motif span { display: block; font-size: 14px; }
+  .motif .f { color: #ffd690; }
+  .motif .t { color: #cfe6fa; }
+  .motif .a { color: var(--mute); font-size: 12px; margin: 2px 0; }
+
+  footer { margin-top: 60px; padding: 30px var(--pad) 50px; border-top: 1px solid var(--line); font-size: 13px; color: var(--mute); }
+
+  /* ---------- 크게 보기 ---------- */
+  .lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.94); display: none; align-items: center; justify-content: center; }
+  .lightbox.open { display: flex; }
+  .lb-stage { height: min(86vh, 140vw); aspect-ratio: 2 / 3; max-width: 92vw; }
+  .lb-stage .poster { height: 100%; width: auto; font-size: 16px; }
+  .lb-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.1); font-size: 26px; display: grid; place-items: center; }
+  .lb-btn:hover { background: rgba(255,255,255,.22); }
+  .lb-prev { left: clamp(8px, 3vw, 40px); } .lb-next { right: clamp(8px, 3vw, 40px); }
+  .lb-close { position: absolute; top: 16px; right: 20px; font-size: 32px; width: 48px; height: 48px; }
+  .lb-caption { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--sub); }
+
+  /* ---------- 휴대폰 ---------- */
+  @media (max-width: 900px) {
+    .gnb nav { display: none; }
+    .backdrop { width: 100%; height: 66vh; inset: 0 0 auto 0; }
+    .backdrop::after { background: linear-gradient(to top, #000 0%, rgba(0,0,0,.4) 28%, rgba(0,0,0,0) 45%), linear-gradient(to bottom, rgba(0,0,0,.55), rgba(0,0,0,0) 20%); }
+    .detail { padding-top: 54vh; }
+    .info-grid { grid-template-columns: 1fr; }
+    .motifs { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .gnb { gap: 16px; height: 56px; }
+    .tabs { top: 56px; gap: 22px; }
+    .tabs a { font-size: 15px; }
+    .wordmark { font-size: 17px; }
+    .d-title { text-align: center; }
+    .labels, .d-meta, .actions { justify-content: center; }
+    .actions .play { flex: 1; justify-content: center; }
+    .icon-btn { width: 52px; }
+    .ep { grid-template-columns: 140px 1fr; gap: 14px; align-items: start; }
+    .ep h3 { font-size: 15px; }
+    .ep p { -webkit-line-clamp: 2; font-size: 13px; }
+    .ep .q { display: none; }
+    .thumb .t-no { font-size: 24px; }
+    .pcard { width: 72vw; }
+    .clip { width: 78vw; }
+    .who { grid-template-columns: 1fr; text-align: center; }
+    .who .face { margin: 0 auto; }
+    .lb-btn { top: auto; bottom: 40px; transform: none; }
+    .lb-stage { height: min(76vh, 140vw); }
+  }
+  @media (prefers-reduced-motion: reduce) { .steam, .flake, .moving .band, .moving .push { animation: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="gnb" id="gnb">
+  <a class="wordmark" href="#top">아메리카노 <b>한 잔</b>이요</a>
+  <nav>
+    <a href="#episodes">회차</a><a href="#posters">포스터</a><a href="#cast">출연</a><a href="#clips">명대사</a><a href="#info">상세정보</a>
+  </nav>
+  <div class="right" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <span class="profile">한</span>
+  </div>
+</header>
+
+<!-- 작품 첫 화면: 메인 포스터가 오른쪽에 크게, 무빙 포스터 영상이 있으면 그 자리에서 재생 -->
+<section class="detail" id="top">
+  <div class="backdrop" id="backdrop" role="button" tabindex="0" aria-label="메인 포스터 크게 보기"></div>
+  <div class="d-info">
+    <div class="labels"><span class="label">NEW</span><span class="label gray">6부작 미니시리즈</span></div>
+    <h1 class="d-title">아메리카노<br><span class="one">한 잔</span>이요</h1>
+    <div class="d-meta">
+      <span>2026</span><span class="dot"></span><span class="age">15</span><span class="dot"></span><span>6부작</span><span class="dot"></span><span>휴먼 멜로</span><span class="dot"></span><span>웃음 반 눈물 반</span>
+    </div>
+    <div class="actions">
+      <a class="play" href="#episodes"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6 4l15 8-15 8z"/></svg>1화 재생</a>
+      <button class="icon-btn" id="likeBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>찜</button>
+      <button class="icon-btn" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg><span>공유</span></button>
+    </div>
+    <p class="d-copy"><s>아메리카노 두 잔이랑요…</s><br>10년 동안 두 잔을 주문하던 남자가, 처음으로 한 잔을 주문했다.</p>
+    <p class="d-desc" id="desc">친구들은 모두 결혼해 멀리 떠나고, 10년 동안 연인과 연인의 친구들 속에서만 살아온 38살 직장인 정우현. 사고 뒤 1년 만에 회복을 축하하던 날, 그는 결혼 이야기 앞에서 입을 닫았고 그날 그녀를 잃었다. 연인과 함께 세상의 절반을 잃은 남자가, 혼자로 돌아오는 법을 배워간다.</p>
+    <button class="more" id="moreBtn">더보기</button>
+    <p class="credit"><b>출연</b>정우현, 한지수, 정우희, 리암, 송아라, 박코치</p>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs">
+  <a href="#episodes" class="on">회차</a><a href="#posters">포스터</a><a href="#cast">출연</a><a href="#clips">명대사</a><a href="#info">상세정보</a>
+</nav>
+
+<section class="block" id="episodes">
+  <div class="block-head"><h2>회차 <small>총 6화</small></h2><span class="select">시즌 1 ▾</span></div>
+  <div class="ep-list" id="epList"></div>
+</section>
+
+<section class="block" id="posters">
+  <div class="block-head"><h2>포스터 <small>한 장면, 네 가지 방법</small></h2></div>
+  <div class="row-wrap">
+    <button class="arrow prev" aria-label="이전" hidden>‹</button>
+    <div class="row" id="posterRow"></div>
+    <button class="arrow next" aria-label="다음">›</button>
+  </div>
+</section>
+
+<section class="block" id="cast">
+  <div class="block-head"><h2>출연</h2></div>
+  <div class="cast" id="castRow"></div>
+  <div class="who" id="who"></div>
+</section>
+
+<section class="block" id="clips">
+  <div class="block-head"><h2>명대사 클립</h2></div>
+  <div class="row-wrap">
+    <button class="arrow prev" aria-label="이전" hidden>‹</button>
+    <div class="row" id="clipRow"></div>
+    <button class="arrow next" aria-label="다음">›</button>
+  </div>
+</section>
+
+<section class="block" id="info">
+  <div class="block-head"><h2>상세정보</h2></div>
+  <div class="info-grid">
+    <dl class="info-table">
+      <dt>장르</dt><dd>휴먼 멜로 · 웃음 반 눈물 반</dd>
+      <dt>공개</dt><dd>2026년 12월</dd>
+      <dt>회차</dt><dd>6부작 (회당 약 30분)</dd>
+      <dt>등급</dt><dd>15세 이상 시청가</dd>
+      <dt>시점</dt><dd>2026년 12월, 이별 4개월 차 ↔ 2015~2026년의 회상</dd>
+      <dt>출연</dt><dd>정우현, 한지수, 정우희, 리암, 정하루, 송아라, 박코치</dd>
+    </dl>
+    <div class="intent">
+      <h3>기획 의도 — 다시 붙잡는 이야기가 아니라, 혼자 서는 이야기</h3>
+      <p>남자는 말하지 않는 것이 그녀를 지키는 일이라고 믿었습니다. 여자에게 그 침묵은 <strong>"나를 당신의 미래에서 빼버렸다"</strong>는 뜻이었습니다. 둘 다 틀리지 않았기 때문에 더 아픈 이야기입니다.</p>
+      <p>거창한 사건 대신 <strong>주말 아침의 커피 두 잔</strong>, 한 달에 한 번 가던 골목쭈꾸미처럼 사소한 것들로 10년을 보여주고, 그것들이 하나씩 "혼자"로 바뀌어 가는 과정을 누나네 가족의 웃음 속에서 그립니다.</p>
+    </div>
+  </div>
+  <div class="motifs">
+    <div class="motif"><h4>드라이브 스루 주문</h4><span class="f">1화 · "두 잔…" 하다가 멈춤</span><span class="a">↓</span><span class="t">6화 · "한 잔이요." 멈추지 않음</span></div>
+    <div class="motif"><h4>조수석 컵홀더</h4><span class="f">지수가 붙인 "내 자리" 스티커</span><span class="a">↓</span><span class="t">스티커는 그대로, 그 자리에 박스 출입카드</span></div>
+    <div class="motif"><h4>골목쭈꾸미</h4><span class="f">둘이 "오는 곳"</span><span class="a">↓</span><span class="t">"이제 혼자 오는 곳이에요."</span></div>
+  </div>
+</section>
+
+<footer>
+  「아메리카노 한 잔이요」 공식 홈페이지 · 실제 경험을 바탕으로 한 픽션입니다. 인물 이름과 가게 이름은 모두 바꾸었습니다.
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="포스터 크게 보기">
+  <button class="lb-close" id="lbClose" aria-label="닫기">×</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="이전 포스터">‹</button>
+  <div class="lb-stage" id="lbStage"></div>
+  <button class="lb-btn lb-next" id="lbNext" aria-label="다음 포스터">›</button>
+  <p class="lb-caption" id="lbCaption"></p>
+</div>
+
+<script>
+// ---------- 메인 포스터 (AI 그림이 없을 때 보이는 코드 그림) ----------
+const MAIN_SVG = `
+<svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8deef"/><stop offset=".5" stop-color="#5d86a8"/><stop offset="1" stop-color="#0f2032"/></linearGradient>
+    <linearGradient id="mBand" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd690" stop-opacity=".95"/><stop offset=".6" stop-color="#e9a04f" stop-opacity=".45"/><stop offset="1" stop-color="#e9a04f" stop-opacity="0"/></linearGradient>
+    <radialGradient id="mDrive" cx=".72" cy=".3" r=".25"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mCup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e7edf2"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#bccbd9"/></linearGradient>
+  </defs>
+  <g class="push">
+    <rect width="400" height="600" fill="url(#mSky)"/>
+    <rect width="400" height="600" fill="url(#mDrive)"/>
+    <rect x="262" y="150" width="70" height="44" rx="4" fill="#ffefc8" opacity=".55"/>
+    <g fill="#fff" opacity=".8">
+      <circle class="flake" cx="30" cy="10" r="1.8" style="animation-duration:8s"/><circle class="flake" cx="110" cy="0" r="1.4" style="animation-duration:10s;animation-delay:-4s"/>
+      <circle class="flake" cx="190" cy="20" r="2" style="animation-duration:9s;animation-delay:-2s"/><circle class="flake" cx="250" cy="5" r="1.5" style="animation-duration:11s;animation-delay:-7s"/>
+      <circle class="flake" cx="340" cy="15" r="1.9" style="animation-duration:8.5s;animation-delay:-5s"/><circle class="flake" cx="380" cy="0" r="1.3" style="animation-duration:12s;animation-delay:-1s"/>
+    </g>
+    <path d="M0 0 H400 V30 Q200 70 0 30Z" fill="#0b1520" opacity=".85"/>
+    <path d="M0 0 V600 H40 L60 90 Q40 40 0 30Z" fill="#0b1520"/>
+    <path d="M400 0 V600 H360 L340 90 Q360 40 400 30Z" fill="#0b1520"/>
+    <path d="M0 290 Q200 250 400 290 V600 H0Z" fill="#132436"/>
+    <circle cx="105" cy="330" r="62" fill="none" stroke="#08111a" stroke-width="12"/>
+    <path d="M10 600 Q15 400 70 372 Q105 352 140 372 Q190 400 195 600Z" fill="#0a131d"/>
+    <ellipse cx="105" cy="330" rx="40" ry="46" fill="#0a131d"/>
+    <path class="band" d="M245 330 L400 230 V600 H270Z" fill="url(#mBand)"/>
+    <path d="M285 600 Q290 420 330 390 Q365 370 400 380 V600Z" fill="#1d3247" opacity=".9"/>
+    <path d="M175 600 L198 440 Q240 428 282 440 L305 600Z" fill="#172b3f" stroke="#2c4a66" stroke-width="2"/>
+    <ellipse cx="222" cy="500" rx="22" ry="9" fill="#06101a" stroke="#3a5d7d" stroke-width="1.6"/>
+    <ellipse cx="264" cy="500" rx="22" ry="9" fill="#06101a" stroke="#3a5d7d" stroke-width="1.6"/>
+    <g transform="translate(222 500)">
+      <path d="M-15 0 L-18 -56 H18 L15 0Z" fill="url(#mCup)"/>
+      <rect x="-17" y="-40" width="34" height="16" fill="#8a4b1f"/>
+      <path d="M-20 -56 H20 V-62 Q0 -67 -20 -62Z" fill="#eef2f5"/>
+      <path class="steam" d="M-4 -68 q-6 -10 0 -19 q6 -9 0 -19" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>
+      <path class="steam d2" d="M5 -69 q-6 -10 0 -19 q6 -9 0 -19" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+    </g>
+    <path transform="translate(279 505)" d="M0 0 c-2 -4 -8 -2 -6 2 c1 2 6 5 6 5 s5 -3 6 -5 c2 -4 -4 -6 -6 -2z" fill="#ff8c94"/>
+  </g>
+</svg>`;
+
+// ---------- 포스터 4종 ----------
+const POSTERS = [
+  { kind: '영화 포스터', tag: 'AI 이미지', name: '메인 포스터', how: 'AI 이미지 생성 (fal.ai)', copy: '10년 동안 두 잔을 주문하던 남자가, 처음으로 한 잔을 주문했다.', type: 'image', src: '포스터/메인_포스터.jpg' },
+  { kind: '무빙 포스터', tag: 'AI 영상', name: '티저 포스터', how: 'AI 영상 생성', copy: '아, 한 잔이요.', type: 'video', src: '포스터/무빙_포스터.mp4' },
+  { kind: '인터랙티브 포스터', tag: '인터랙티브', name: '그때와 지금', how: 'HTML · 마우스로 넘겨 보기', copy: '같은 자리, 다른 기억.', type: 'frame', src: 'poster_interactive.html' },
+  { kind: '3D 포스터', tag: '3D', name: '두 잔, 한 잔', how: 'HTML + Three.js · 돌리고 누르기', copy: '한 잔이 이렇게 어렵네.', type: 'frame', src: 'poster_3d.html' },
+];
+function overlay(p) {
+  return `<div class="over"><p class="pc">${p.copy}</p><p class="pt">아메리카노 한 잔이요<span class="ps">6부작 휴먼 멜로</span></p></div>`;
+}
+function buildPoster(p) {
+  const el = document.createElement('div');
+  el.className = 'poster';
+  if (p.type === 'image') {
+    el.innerHTML = MAIN_SVG + `<img alt="「아메리카노 한 잔이요」 메인 포스터" src="${p.src}">` + overlay(p);
+    const img = el.querySelector('img');
+    const ready = () => el.classList.add('photo-ready');
+    img.complete && img.naturalWidth ? ready() : img.addEventListener('load', ready);
+  } else if (p.type === 'video') {
+    el.classList.add('moving');
+    // 영상이 없으면 메인 포스터 그림(또는 코드 그림)이 대신 보인다
+    el.innerHTML = MAIN_SVG + `<img alt="" src="${POSTERS[0].src}"><video src="${p.src}" autoplay muted loop playsinline preload="auto" aria-label="무빙 포스터"></video>` + overlay(p) + '<span class="badge">영상 준비 중 · 임시 버전</span>';
+    el.querySelector('img').addEventListener('load', () => el.classList.add('photo-ready'));
+    el.querySelector('video').addEventListener('loadeddata', () => el.classList.add('video-ready'));
+  } else {
+    el.innerHTML = `<iframe src="${p.src}" title="${p.kind}" loading="lazy"></iframe>`;
+  }
+  return el;
+}
+
+// 첫 화면 배경: 무빙 포스터 영상이 있으면 영상, 없으면 메인 포스터(움직이는 임시 버전)
+const backdrop = document.getElementById('backdrop');
+backdrop.appendChild(buildPoster(POSTERS[1]));
+backdrop.addEventListener('click', () => openLightbox(0));
+backdrop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(0); } });
+
+// 찜, 공유, 더보기
+const likeBtn = document.getElementById('likeBtn');
+likeBtn.addEventListener('click', () => { const on = likeBtn.classList.toggle('on'); likeBtn.setAttribute('aria-pressed', on); });
+document.getElementById('shareBtn').addEventListener('click', async e => {
+  const label = e.currentTarget.querySelector('span');
+  try { await navigator.clipboard.writeText(location.href); label.textContent = '복사됨'; } catch { label.textContent = '복사 실패'; }
+  setTimeout(() => label.textContent = '공유', 1500);
+});
+document.getElementById('moreBtn').addEventListener('click', e => {
+  const open = document.getElementById('desc').classList.toggle('open');
+  e.currentTarget.textContent = open ? '접기' : '더보기';
+});
+
+// ---------- 회차 ----------
+const EPS = [
+  { t: '두 잔', date: '2026.12.05', tone: 's-c', icon: '☕', watched: 64, text: '2026년 12월, 토요일 아침. 드라이브 스루에서 습관처럼 "두 잔"을 말한 우현. 회상 속에서는 사진 한 장으로 시작된 첫 만남과, 몇 번의 거절 끝에 지수가 먼저 묻는 "이번 주말에 뭐 해?"', q: '"아, 한 잔이요."' },
+  { t: '한 번 간 곳은 다시 안 가', date: '2026.12.05', tone: 's-w', icon: '🐙', text: '새 맛집만 찾아다니던 일산 시절 5년. 딱 하나의 예외, 한 달에 한 번 꼭 가는 골목쭈꾸미. 현재의 우현은 10년 치 맛집 별표 앞에서 "삭제"를 누르지 못한다.', q: '"여긴 \'간 곳\'이 아니라 \'오는 곳\'이야."' },
+  { t: '수원 집 앞에서', date: '2026.12.12', tone: 's-w', icon: '🏋️', text: '"5분만!"은 언제나 30분. 지수의 친구들은 어느새 우현의 친구가 되고, 크로스핏 체험 날 지수는 링에서 3초 만에 떨어지며 깔깔 웃는다. 그리고 2025년 8월 12일, 병원 복도.', q: '"저 방금 그게 처음이자 마지막이었는데요?"' },
+  { t: '회복 1주년', date: '2026.12.12', tone: 's-c', icon: '🍣', text: '몸을 되찾는 1년, 파랗게 내려가는 차트. 회복 1주년 식사 자리에서 지수가 결혼 이야기를 꺼내고, 우현은 대답하지 못한다.', q: '"우현아. 우리 그만하자."' },
+  { t: '나쁜 기억만', date: '2026.12.19', tone: 's-c', icon: '🍺', text: '친구들의 소식도 함께 끊기고, 따뜻했던 장면들이 차갑고 푸른 색으로 다시 떠오른다. 웃음 반 눈물 반의 소개팅 3연패, 그리고 매형의 호주식 위로.', q: '"처남, 이별은 근육통이에요. 아파야 커요."' },
+  { t: '보내지 않는 편지', date: '2026.12.19', tone: 's-d', icon: '✉️', text: '토요일 아침의 크로스핏, 4개월 만에 혼자 찾은 골목쭈꾸미, 그리고 보내지 않을 편지. 다음 토요일 아침, 드라이브 스루.', q: '"네. 이제 혼자 오는 곳이에요."' },
+];
+document.getElementById('epList').innerHTML = EPS.map((e, i) => `
+  <article class="ep" tabindex="0">
+    <div class="thumb">
+      <div class="scene ${e.tone}"></div>
+      <span class="t-icon" aria-hidden="true">${e.icon}</span>
+      <span class="t-no">${i + 1}</span>
+      <div class="playo"><span>▶</span></div>
+      ${e.watched ? `<div class="progress"><i style="width:${e.watched}%"></i></div>` : ''}
+    </div>
+    <div>
+      <h3>${i + 1}화 「${e.t}」</h3>
+      <p class="em">${e.date} · 30분${e.watched ? ' · 이어보기' : ''}</p>
+      <p>${e.text}</p>
+      <p class="q">${e.q}</p>
+    </div>
+  </article>`).join('');
+
+// ---------- 포스터 줄 ----------
+const posterRow = document.getElementById('posterRow');
+POSTERS.forEach((p, i) => {
+  const card = document.createElement('article');
+  card.className = 'pcard';
+  const poster = buildPoster(p);
+  poster.insertAdjacentHTML('afterbegin', `<span class="ptag${i > 1 ? ' gray' : ''}">${p.tag}</span>`);
+  if (p.type !== 'frame') { poster.classList.add('zoomable'); poster.addEventListener('click', () => openLightbox(i)); }
+  card.appendChild(poster);
+  card.insertAdjacentHTML('beforeend', `
+    <div class="pinfo">
+      <div><h3>${p.kind} · ${p.name}</h3><p class="how">${p.how}</p></div>
+      <button class="open" aria-label="${p.kind} 크게 보기">⤢</button>
+    </div>`);
+  card.querySelector('.open').addEventListener('click', () => openLightbox(i));
+  posterRow.appendChild(card);
+});
+
+// 가로 줄 화살표
+document.querySelectorAll('.row-wrap').forEach(w => {
+  const row = w.querySelector('.row'), prev = w.querySelector('.prev'), next = w.querySelector('.next');
+  const update = () => { prev.hidden = row.scrollLeft < 8; next.hidden = row.scrollLeft + row.clientWidth > row.scrollWidth - 8; };
+  prev.onclick = () => row.scrollBy({ left: -row.clientWidth * .8, behavior: 'smooth' });
+  next.onclick = () => row.scrollBy({ left: row.clientWidth * .8, behavior: 'smooth' });
+  row.addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+});
+
+// ---------- 출연 (사진은 인물/이름.jpg, 없으면 글자) ----------
+const PEOPLE = [
+  { name: '정우현', age: 38, role: '남자 주인공 · 직장인', color: '#e9b04f', text: '누구에게나 착하지만 속에는 자기만의 생각이 단단히 있다. 사고로 1년을 회복에 매달리는 사이, 작아진 자신을 보이기 싫어서 입을 닫는 버릇이 생겼다.', q: '말 안 하면, 지켜지는 줄 알았어.' },
+  { name: '한지수', age: 36, role: '여자 주인공 · 출판사 편집자', color: '#ff9fa6', text: '책을 좋아해서 이해가 빠르고 똑똑하다. 성격이 있고 짜증도 많지만 생각보다 훨씬 현명하다. 클라이밍 벽에서 떨어져도 웃으면서 다시 올라가는 사람.', q: '결혼을 정말 원했으면 준비가 돼 있었어야지. 아니면 나랑 같이 얘기했어야지.' },
+  { name: '정우희', age: 41, role: '우현의 작은누나', color: '#9cc3e2', text: '우현과 6년째 한집에 산다. 잔소리 담당이지만, 동생이 무너지는 걸 제일 먼저 알아챈다.', q: '밥은 먹고 우울해. 우울도 체력이야.' },
+  { name: '리암', age: 40, role: '우현의 매형 (호주인)', color: '#b9e3c6', text: '한국어는 서툴지만 꼭 중요한 순간에 말한다. 이상한 비유가 묘하게 맞는다. 우현을 "처남"이라고 부르는 게 자랑이다.', q: '처남, 이별은 근육통이에요. 아파야 커요.' },
+  { name: '정하루', age: 1, role: '조카', color: '#ffe2a8', text: '아무것도 모르고 웃는다. 이 집에서 제일 힘이 센 사람.', q: '(까르르)' },
+  { name: '송아라', age: 38, role: '대학 동기 · 지수의 친구', color: '#d8c3f0', text: '11년 전 휴대폰 속 사진 한 장으로 두 사람을 이어준 사람. 이별 후에는 지수 편에 선다. 그게 맞다는 걸 우현도 안다.', q: '이 사람 누구야? 소개해 줘.' },
+  { name: '박코치', age: 34, role: '크로스핏 박스 코치', color: '#f4b183', text: '말수가 적다. 이별 뒤 우현에게 남은 유일한 "우현의 것"을 지키는 사람.', q: '한 개 더.' },
+];
+function face(p) {
+  const initial = p.name.length > 2 ? p.name[1] : p.name[0];
+  return `<span class="face" style="background:${p.color}">${initial}<img src="인물/${p.name}.jpg" alt="" onerror="this.remove()"></span>`;
+}
+const castRow = document.getElementById('castRow'), who = document.getElementById('who');
+castRow.innerHTML = PEOPLE.map((p, i) => `<button data-i="${i}" aria-label="${p.name} 소개 보기">${face(p)}<p class="nm">${p.name}</p><p class="rl">${p.role}</p></button>`).join('');
+function showPerson(i) {
+  const p = PEOPLE[i];
+  castRow.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i));
+  who.innerHTML = `${face(p)}<div><h3>${p.name}<small>${p.age}세</small></h3><p class="role">${p.role}</p><p>${p.text}</p><q>${p.q}</q></div>`;
+}
+castRow.querySelectorAll('button').forEach(b => b.addEventListener('click', () => showPerson(+b.dataset.i)));
+showPerson(0);
+
+// ---------- 명대사 클립 ----------
+const LINES = [
+  ['아, 한 잔이요.', '우현', 1, 's-c'],
+  ["여긴 '간 곳'이 아니라 '오는 곳'이야.", '지수', 2, 's-w'],
+  ['결혼을 정말 원했으면 준비가 돼 있었어야지. 아니면 나랑 같이 얘기했어야지.', '지수', 4, 's-c'],
+  ['처남, 이별은 근육통이에요. 아파야 커요.', '리암', 5, 's-w'],
+  ['좋은 사람 만나니까, 걔가 얼마나 좋은 사람이었는지 알겠더라고요.', '우현', 5, 's-c'],
+  ['네. 이제 혼자 오는 곳이에요.', '우현', 6, 's-d'],
+  ['나라는 지옥에서 벗어나서, 더 좋은 사람 만나서 행복했으면 좋겠어.', '우현의 편지', 6, 's-d'],
+];
+document.getElementById('clipRow').innerHTML = LINES.map(([q, who, ep, tone], i) => `
+  <article class="clip">
+    <div class="cv ${tone}"><p>“${q}”</p><span class="dur">0:${String(20 + i * 7).padStart(2, '0')}</span></div>
+    <h3>[명대사] ${who}</h3>
+    <p class="cm">${ep}화 클립</p>
+  </article>`).join('');
+
+// ---------- 크게 보기 ----------
+const lb = document.getElementById('lightbox'), lbStage = document.getElementById('lbStage'), lbCaption = document.getElementById('lbCaption');
+let lbIndex = 0;
+function showLightbox() {
+  const p = POSTERS[lbIndex];
+  lbStage.innerHTML = '';
+  lbStage.appendChild(buildPoster(p));
+  lbCaption.textContent = `${p.kind} — ${p.name} · ${p.how}  (${lbIndex + 1} / ${POSTERS.length})`;
+}
+function openLightbox(i) { lbIndex = i; showLightbox(); lb.classList.add('open'); document.body.style.overflow = 'hidden'; document.getElementById('lbClose').focus(); }
+function closeLightbox() { lb.classList.remove('open'); lbStage.innerHTML = ''; document.body.style.overflow = ''; }
+function step(d) { lbIndex = (lbIndex + d + POSTERS.length) % POSTERS.length; showLightbox(); }
+document.getElementById('lbClose').onclick = closeLightbox;
+document.getElementById('lbPrev').onclick = () => step(-1);
+document.getElementById('lbNext').onclick = () => step(1);
+lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+addEventListener('keydown', e => {
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'ArrowRight') step(1);
+});
+let sx = null;
+lb.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+lb.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); sx = null; });
+
+// ---------- 메뉴 배경, 탭 표시 ----------
+const gnb = document.getElementById('gnb');
+const tabLinks = [...document.querySelectorAll('#tabs a')];
+const sections = tabLinks.map(a => document.querySelector(a.getAttribute('href')));
+addEventListener('scroll', () => {
+  gnb.classList.toggle('solid', scrollY > 60);
+  let cur = 0;
+  sections.forEach((s, i) => { if (s.getBoundingClientRect().top < 160) cur = i; });
+  tabLinks.forEach((a, i) => a.classList.toggle('on', i === cur));
+}, { passive: true });
+</script>
+</body>
+</html>

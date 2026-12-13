@@ -26,3 +26,11 @@ TM/
 
 # 망친 전골 ChatGPT 원본 PNG (변환한 JPG를 씀)
 week-2/q1-timemachine/망친_원본/
+
+# 닭다리살 덮밥 원본 PNG (변환한 JPG를 씀)
+week-3/닭다리살덮밥/원본_이미지/
+week-3/q1-drama-posters/인물/원본_이미지/
+
+# API 키 (절대 올리지 않음)
+.env
+.env.*

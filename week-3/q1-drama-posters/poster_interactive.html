@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인터랙티브 포스터 — 아메리카노 한 잔이요</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --warm: #e9b04f; --warm-deep: #8a4b1f; --coffee: #2b1a12; --cream: #f6eddf;
+    --cold: #9cc3e2; --cold-deep: #13263a; --night: #0b1520;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--night); overflow: hidden; }
+  body { display: grid; place-items: center; font-family: 'Noto Sans KR', sans-serif; color: var(--cream); }
+
+  /* 2:3 포스터가 화면(또는 iframe) 안에 꽉 차게 */
+  .poster {
+    position: relative; aspect-ratio: 2 / 3;
+    height: min(100vh, 150vw); width: auto; max-width: 100vw;
+    overflow: hidden; cursor: ew-resize; container-type: size; user-select: none; touch-action: pan-y;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .layer { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .layer svg { width: 100%; height: 100%; display: block; }
+  .layer.has-photo svg { display: none; }
+  .past { clip-path: inset(0 calc(100% - var(--x, 50%)) 0 0); }
+  .past.has-photo { filter: sepia(.25) saturate(1.15); }
+  .now.has-photo { filter: saturate(.85) hue-rotate(-8deg); }
+
+  /* 가르는 선 */
+  .divider {
+    position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 2px; transform: translateX(-1px);
+    background: linear-gradient(to bottom, transparent, rgba(255,255,255,.85) 20%, rgba(255,255,255,.85) 80%, transparent);
+    pointer-events: none;
+  }
+  .handle {
+    position: absolute; top: 58%; left: 50%; transform: translate(-50%, -50%);
+    width: max(32px, 10cqw); height: max(32px, 10cqw); border-radius: 50%; background: rgba(246,237,223,.92); color: var(--coffee);
+    display: grid; place-items: center; font-size: 15px; font-weight: 700; box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  }
+
+  .tag {
+    position: absolute; top: 4.5%; font-size: 1.76cqh; letter-spacing: .25em; opacity: .85;
+    padding: .35em .8em; border: 1px solid currentColor; border-radius: 99px; pointer-events: none;
+  }
+  .tag.left { left: 5%; color: #ffe2a8; }
+  .tag.right { right: 5%; color: #d6ecff; }
+
+  /* 주문 대사: 선 위치에 따라 바뀜 */
+  .order {
+    position: absolute; top: 41%; left: 0; right: 0; text-align: center; pointer-events: none;
+    font-family: 'Noto Serif KR', serif; font-size: 2.86cqh; text-shadow: 0 2px 12px rgba(0,0,0,.6);
+  }
+  .order span { transition: opacity .35s; }
+  .order .two { color: #ffe2a8; }
+  .order .one { color: #e6f4ff; position: absolute; left: 0; right: 0; }
+
+  .titles {
+    position: absolute; left: 0; right: 0; top: 11%; text-align: center; pointer-events: none;
+    text-shadow: 0 2px 18px rgba(0,0,0,.7);
+  }
+  .copy { font-family: 'Noto Serif KR', serif; font-size: 2.53cqh; letter-spacing: .08em; opacity: .95; margin-bottom: .7em; }
+  .title { font-family: 'Noto Serif KR', serif; font-weight: 900; font-size: 5.8cqh; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
+  .title small { display: block; font-size: .32em; font-weight: 400; letter-spacing: .5em; margin-top: .8em; opacity: .8; }
+  .hint {
+    position: absolute; bottom: 1.6%; left: 0; right: 0; text-align: center; font-size: 1.54cqh;
+    opacity: .7; pointer-events: none; transition: opacity .6s;
+  }
+  .poster.touched .hint { opacity: 0; }
+
+  .steam { animation: rise 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+  .steam.d2 { animation-delay: 1.2s; } .steam.d3 { animation-delay: 2.4s; }
+  @keyframes rise { 0% { opacity: 0; transform: translateY(8px) scaleY(.8); } 30% { opacity: .75; } 100% { opacity: 0; transform: translateY(-26px) scaleY(1.15); } }
+  .snow { animation: fall linear infinite; }
+  @keyframes fall { from { transform: translateY(-20px); } to { transform: translateY(240px); } }
+  @media (prefers-reduced-motion: reduce) { .steam, .snow { animation: none; } }
+</style>
+</head>
+<body>
+<div class="poster" id="poster" tabindex="0" role="slider" aria-label="그때와 지금을 넘겨 보는 포스터" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+
+  <!-- 지금: 한 잔 (차가운 겨울빛) -->
+  <div class="layer now" data-photo="포스터/지금_한잔.jpg">
+    <svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="skyNow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe4f5"/><stop offset=".55" stop-color="#6f97b8"/><stop offset="1" stop-color="#14273b"/></linearGradient>
+        <linearGradient id="dashNow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3349"/><stop offset="1" stop-color="#0b1520"/></linearGradient>
+        <linearGradient id="cupNow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfe9f2"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#b9cadb"/></linearGradient>
+      </defs>
+      <rect width="400" height="600" fill="url(#skyNow)"/>
+      <!-- 앞유리 서리 -->
+      <path d="M0 0 H400 V40 Q300 70 200 64 Q100 70 0 40Z" fill="#eaf4fc" opacity=".55"/>
+      <g fill="#fff" opacity=".85">
+        <circle class="snow" cx="40" cy="20" r="2" style="animation-duration:7s"/><circle class="snow" cx="120" cy="0" r="1.6" style="animation-duration:9s;animation-delay:-3s"/>
+        <circle class="snow" cx="210" cy="10" r="2.2" style="animation-duration:8s;animation-delay:-5s"/><circle class="snow" cx="300" cy="5" r="1.5" style="animation-duration:10s;animation-delay:-1s"/>
+        <circle class="snow" cx="360" cy="25" r="2" style="animation-duration:7.5s;animation-delay:-6s"/><circle class="snow" cx="80" cy="30" r="1.4" style="animation-duration:11s;animation-delay:-2s"/>
+      </g>
+      <!-- 대시보드 -->
+      <path d="M0 300 Q200 255 400 300 V600 H0Z" fill="url(#dashNow)"/>
+      <!-- 콘솔 -->
+      <path d="M95 600 L135 380 Q200 360 265 380 L305 600Z" fill="#162a3e" stroke="#2c4a66" stroke-width="2"/>
+      <!-- 컵홀더 두 개 -->
+      <ellipse cx="170" cy="470" rx="34" ry="13" fill="#07111b" stroke="#3a5d7d" stroke-width="2"/>
+      <ellipse cx="236" cy="470" rx="34" ry="13" fill="#07111b" stroke="#3a5d7d" stroke-width="2"/>
+      <!-- 운전석 쪽: 커피 한 잔 -->
+      <g transform="translate(170 470)">
+        <path d="M-24 0 L-29 -86 H29 L24 0Z" fill="url(#cupNow)"/>
+        <rect x="-28" y="-62" width="56" height="26" fill="#5f7f9c"/>
+        <path d="M-32 -86 H32 V-96 Q0 -104 -32 -96Z" fill="#e8eef4"/>
+        <path class="steam" d="M-6 -104 q-8 -14 0 -26 q8 -12 0 -26" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+        <path class="steam d2" d="M8 -106 q-8 -14 0 -26 q8 -12 0 -26" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+      </g>
+      <!-- 조수석 쪽: 빈 자리 + 하트 스티커 + 박스 출입카드 -->
+      <g transform="translate(236 470)">
+        <rect x="-10" y="-46" width="20" height="40" rx="3" fill="#e9f0f6" transform="rotate(8)"/>
+        <rect x="-6" y="-38" width="12" height="4" rx="1" fill="#e9b04f" transform="rotate(8)"/>
+        <path d="M22 4 c-3 -5 -10 -3 -8 2 c1 3 8 7 8 7 s7 -4 8 -7 c2 -5 -5 -7 -8 -2z" fill="#ff8c94"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 그때: 두 잔 (따뜻한 노란빛) -->
+  <div class="layer past" data-photo="포스터/그때_두잔.jpg">
+    <svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="skyPast" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6ad"/><stop offset=".55" stop-color="#e3994a"/><stop offset="1" stop-color="#4a2814"/></linearGradient>
+        <linearGradient id="dashPast" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3420"/><stop offset="1" stop-color="#21130c"/></linearGradient>
+        <linearGradient id="cupPast" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f5e6cc"/><stop offset=".5" stop-color="#fffaf0"/><stop offset="1" stop-color="#d9b98c"/></linearGradient>
+        <radialGradient id="sun" cx=".75" cy=".18" r=".45"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="400" height="600" fill="url(#skyPast)"/>
+      <rect width="400" height="600" fill="url(#sun)"/>
+      <!-- 가로수 -->
+      <g fill="#c9662f" opacity=".55"><circle cx="40" cy="200" r="46"/><circle cx="350" cy="215" r="52"/><circle cx="105" cy="230" r="30"/></g>
+      <path d="M0 300 Q200 255 400 300 V600 H0Z" fill="url(#dashPast)"/>
+      <path d="M95 600 L135 380 Q200 360 265 380 L305 600Z" fill="#4a2a19" stroke="#7a4a2a" stroke-width="2"/>
+      <ellipse cx="170" cy="470" rx="34" ry="13" fill="#1e110a" stroke="#9a6539" stroke-width="2"/>
+      <ellipse cx="236" cy="470" rx="34" ry="13" fill="#1e110a" stroke="#9a6539" stroke-width="2"/>
+      <g transform="translate(170 470)">
+        <path d="M-24 0 L-29 -86 H29 L24 0Z" fill="url(#cupPast)"/>
+        <rect x="-28" y="-62" width="56" height="26" fill="#8a4b1f"/>
+        <path d="M-32 -86 H32 V-96 Q0 -104 -32 -96Z" fill="#fbf1de"/>
+        <path class="steam" d="M-6 -104 q-8 -14 0 -26 q8 -12 0 -26" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+        <path class="steam d3" d="M8 -106 q-8 -14 0 -26 q8 -12 0 -26" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+      </g>
+      <g transform="translate(236 470)">
+        <path d="M-24 0 L-29 -86 H29 L24 0Z" fill="url(#cupPast)"/>
+        <rect x="-28" y="-62" width="56" height="26" fill="#b5653a"/>
+        <path d="M-32 -86 H32 V-96 Q0 -104 -32 -96Z" fill="#fbf1de"/>
+        <path d="M-6 -56 c-4 -7 -14 -4 -11 3 c2 4 11 9 11 9 s9 -5 11 -9 c3 -7 -7 -10 -11 -3z" fill="#ff8c94"/>
+        <path class="steam d2" d="M0 -105 q-8 -14 0 -26 q8 -12 0 -26" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+      </g>
+      <!-- 토스트 두 개 -->
+      <rect x="128" y="520" width="44" height="22" rx="5" fill="#f2d39b" stroke="#c48a45" stroke-width="2"/>
+      <rect x="230" y="520" width="44" height="22" rx="5" fill="#f2d39b" stroke="#c48a45" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <div class="divider"><div class="handle" aria-hidden="true">⟷</div></div>
+  <span class="tag left">2015 · 그때</span>
+  <span class="tag right">2026 · 지금</span>
+
+  <p class="order"><span class="two" id="two">"아메리카노 두 잔이랑요…"</span><span class="one" id="one">"…아, 한 잔이요."</span></p>
+
+  <div class="titles">
+    <p class="copy">같은 자리, 다른 기억.</p>
+    <h1 class="title">아메리카노 한 잔이요<small>6부작 휴먼 멜로</small></h1>
+  </div>
+  <p class="hint">← 마우스를 움직이거나 손가락으로 밀어 보세요 →</p>
+</div>
+
+<script>
+  const poster = document.getElementById('poster');
+  const two = document.getElementById('two');
+  const one = document.getElementById('one');
+
+  // 그림 파일이 있으면 코드 그림 대신 사진으로 바꾼다
+  document.querySelectorAll('.layer[data-photo]').forEach(layer => {
+    const img = new Image();
+    img.onload = () => { layer.style.backgroundImage = `url("${img.src}")`; layer.classList.add('has-photo'); };
+    img.src = layer.dataset.photo;
+  });
+
+  let x = 50, target = 50, idle = true, t0 = performance.now();
+  function setTarget(clientX) {
+    const r = poster.getBoundingClientRect();
+    target = Math.min(100, Math.max(0, (clientX - r.left) / r.width * 100));
+    idle = false; poster.classList.add('touched');
+  }
+  poster.addEventListener('pointermove', e => setTarget(e.clientX));
+  poster.addEventListener('pointerdown', e => setTarget(e.clientX));
+  poster.addEventListener('pointerleave', () => { idle = true; t0 = performance.now(); });
+  poster.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { target = Math.max(0, target - 10); idle = false; }
+    if (e.key === 'ArrowRight') { target = Math.min(100, target + 10); idle = false; }
+  });
+
+  function frame(now) {
+    if (idle) target = 50 + Math.sin((now - t0) / 1400) * 22; // 손을 안 대면 천천히 흔들린다
+    x += (target - x) * 0.12;
+    poster.style.setProperty('--x', x.toFixed(2) + '%');
+    poster.setAttribute('aria-valuenow', Math.round(x));
+    // 선이 오른쪽(그때가 많이 보임)일수록 "두 잔", 왼쪽일수록 "한 잔"
+    const k = Math.min(1, Math.max(0, (x - 44) / 12));
+    two.style.opacity = k.toFixed(2);
+    one.style.opacity = (1 - k).toFixed(2);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>
