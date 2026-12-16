@@ -1,0 +1,79 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "weather-app",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5173",
+        "--directory",
+        "week-3/weather-app"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "clay-3d-app",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "week-3/clay-3d-app/server.js"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "my-midjourney",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["week-3/q6-my-midjourney/server.js"],
+      "env": { "PORT": "3010" },
+      "port": 3010
+    },
+    {
+      "name": "drama-posters",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5180",
+        "--directory",
+        "week-3/q1-drama-posters"
+      ],
+      "port": 5180
+    },
+    {
+      "name": "dutch-pay",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5181",
+        "--directory",
+        "week-3/q3-dutch-pay"
+      ],
+      "port": 5181
+    },
+    {
+      "name": "new-year-test",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5187",
+        "--directory",
+        "week-3/q7-test"
+      ],
+      "port": 5187
+    },
+    {
+      "name": "my-chatgpt",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "week-3/q4-my-chatgpt/server.js"
+      ],
+      "port": 3004,
+      "env": {
+        "PORT": "3004"
+      }
+    }
+  ]
+}

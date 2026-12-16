@@ -1,0 +1,47 @@
+[공유] 3주차 퀘스트 결과물 올려요 🙌
+
+이번 주 「스킬」, 「포스터」, 「프론트·백엔드 & API」로 만든 퀘스트 6개 공유드려요.
+링크 눌러서 구경하고 리액션 남겨 주시면 정말 힘이 나요 😊
+
+☕ ① K-Drama 포스터 홈페이지 「아메리카노 한 잔이요」
+10년 동안 두 잔을 시키던 남자가 처음으로 한 잔을 시키는 6부작 멜로예요.
+포스터 4종(영화·무빙·인터랙티브·3D)을 OTT 작품 화면처럼 꾸몄어요
+👉 https://github.com/dslee4947-code/harbor.school_doo/tree/main/week-3/q1-drama-posters
+💡 무빙 포스터는 fal.ai Kling으로 메인 포스터를 5초 영상으로 만들었어요
+
+🛠 ② 나만의 스킬 「퀘스트 도우미 4종」
+매주 똑같이 설명하던 퀘스트 일을 스킬 4개로 묶었어요
+· role-check: 작업 전에 Claude가 맡을 역할·전문 분야를 먼저 물어봐요
+· quest-readme: "README 써줘" 한마디로 포인트 근거 표까지 정리
+· quest-screenshots: "스크린샷 추가했어" 하면 개인정보 확인 + 이름 정리 + README 반영
+· quest-progress: "과제 어디까지 했어?" 하면 빠진 제출물·푸시 안 한 파일을 표로
+👉 https://github.com/dslee4947-code/harbor.school_doo/tree/main/week-3/q2-my-skill
+💡 써 보고 싶으신 분은 Claude Code에 이렇게 말하면 설치돼요!
+「https://github.com/dslee4947-code/harbor.school_doo 저장소의 week-3/q2-my-skill 에 있는 스킬 폴더를 이 프로젝트 .claude/skills 에 설치해줘」
+후기 주시면 정말 감사해요 🙏
+
+🏕 ③ 백패킹 1박 2일 더치페이 계산기 (바로 써 볼 수 있어요!)
+일차별로 누가 내고 누가 함께했는지 고르면 「누가 누구에게 얼마」가 바로 나와요
+👉 https://claude.ai/artifact/PeKssXNLYXoHVnLM5KnCyu
+💡 기름값은 차 탄 사람만, 🍺 안 마신 사람은 술값 빼기, 정산 문구 복사까지 돼요
+
+👕 ④ My ChatGPT 「코디GPT」
+상황이랑 가진 옷을 말하면 옷 잘 입는 친구 말투로 코디를 짜 주는 챗봇이에요
+👉 https://github.com/dslee4947-code/harbor.school_doo/tree/main/week-3/q4-my-chatgpt
+💡 화면 → 내 서버 → AI API 구조라서 API 키는 서버만 알아요 🔑
+
+📸 ⑤ My 미드저니 「트레일 필름」
+백패킹하는 사진작가의 상상 사진관이에요. 촬영 메모를 쓰고 필름·렌즈를 고르면 AI가 폴라로이드 앨범에 사진을 붙여 줘요
+👉 https://github.com/dslee4947-code/harbor.school_doo/tree/main/week-3/q6-my-midjourney
+💡 은하수 장노출, 새벽 안개, 드론 항공샷 같은 필름 버튼 7개 + 렌즈 버튼 4개
+
+🎍 ⑥ 심리테스트 「내 2027년 새해 다짐 유형은?」
+질문 10개로 알아보는 나의 새해 다짐 유형
+🔥작심삼일 불꽃형 / 📊엑셀 계획형 / 🐢몰래 꾸준 거북이형 / 🎈자유영혼형 / 📱인증샷 트렌드형 / 🎒버킷리스트 욕심쟁이형
+👉 https://claude.ai/artifact/GuQcV2eBpF1ZjbAw4nVp5S
+🙏 해 보시고 결과 화면 캡처를 이 방에 올려 주세요! 1월 4일의 내가 어떻게 될지 미리 알려 드려요 😂
+
+📁 전체 저장소
+https://github.com/dslee4947-code/harbor.school_doo
+
+다른 분들 결과물도 하나씩 구경하러 갈게요! 👀

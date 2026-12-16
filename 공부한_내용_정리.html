@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>harbor.school 공부한 내용 정리</title>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --ink: #1f2328;
+    --muted: #5f6670;
+    --line: #e3e1da;
+    --accent: #2f6f5e;
+    --accent-soft: #e6f0ec;
+    --warn: #9a5b13;
+    --warn-soft: #fbf1e3;
+    --code: #f1efe9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    line-height: 1.7;
+    font-size: 16px;
+  }
+  header {
+    padding: 48px 24px 32px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    background: var(--card);
+  }
+  header h1 { margin: 0 0 8px; font-size: 1.9rem; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); }
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(247, 246, 242, 0.95);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+    display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+  nav a {
+    color: var(--ink); text-decoration: none; font-size: 0.92rem;
+    padding: 6px 12px; border-radius: 999px;
+  }
+  nav a:hover { background: var(--accent-soft); color: var(--accent); }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 20px 80px; }
+  section { margin-bottom: 48px; scroll-margin-top: 64px; }
+  h2 {
+    font-size: 1.45rem; margin: 0 0 16px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--accent); letter-spacing: -0.01em;
+  }
+  h3 { font-size: 1.12rem; margin: 28px 0 10px; color: var(--accent); }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 20px 22px; margin: 14px 0;
+  }
+  .card h3:first-child { margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--accent-soft); color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .table-wrap table th:first-child { border-top-left-radius: 12px; }
+  code {
+    background: var(--code); padding: 1px 6px; border-radius: 5px;
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 0.88em;
+    word-break: break-all;
+  }
+  pre {
+    background: #23272e; color: #e8e6df; padding: 14px 16px; border-radius: 10px;
+    overflow-x: auto; font-size: 0.88rem; line-height: 1.55;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+  ul, ol { padding-left: 1.3em; margin: 8px 0; }
+  li { margin: 4px 0; }
+  .tip, .warn { border-radius: 10px; padding: 12px 16px; margin: 14px 0; }
+  .tip { background: var(--accent-soft); border-left: 4px solid var(--accent); }
+  .warn { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+  .tip strong, .warn strong { display: block; margin-bottom: 2px; }
+  .warn strong { color: var(--warn); }
+  .tip strong { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .grid .card { margin: 0; }
+  .badge {
+    display: inline-block; font-size: 0.78rem; font-weight: 600;
+    padding: 2px 9px; border-radius: 999px; background: var(--accent); color: #fff;
+    margin-right: 6px; vertical-align: 2px;
+  }
+  .muted { color: var(--muted); font-size: 0.92rem; }
+  a { color: var(--accent); }
+  footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 24px; border-top: 1px solid var(--line); }
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.5rem; }
+    body { font-size: 15px; }
+    th { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>harbor.school 공부한 내용 정리</h1>
+  <p>결과물보다 <strong>하는 방법</strong>과 <strong>쓴 사이트·도구</strong> 위주로 모았습니다.</p>
+</header>
+
+<nav>
+  <a href="#weekly">주차별 한눈에</a>
+  <a href="#tools">도구·사이트</a>
+  <a href="#week1">1주차</a>
+  <a href="#class2">2주차 수업</a>
+  <a href="#quests2">2주차 퀘스트</a>
+  <a href="#common">공통 문제 해결</a>
+  <a href="#todo">남은 일</a>
+</nav>
+
+<main>
+
+<!-- 매주 새 주차를 이 섹션 맨 위에 추가합니다 (최신 주차가 위). 형식: 기법 | 사이트·도구 | 효과 -->
+<section id="weekly">
+  <h2>주차별 한눈에 — 기법 · 사이트 · 효과</h2>
+  <p class="muted">매주 새 주차가 맨 위에 추가됩니다. 자세한 방법은 아래 섹션에 있습니다.</p>
+
+  <h3><span class="badge">Week 2</span>git · fal.ai · 문서·엑셀·웹 만들기</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>기법</th><th>사이트 · 도구</th><th>효과</th></tr>
+      <tr><td>API 키를 환경변수로 등록하고 말로 이미지 생성 요청</td><td>fal.ai, Claude Code</td><td>웹 화면을 오가지 않고 Claude가 바로 이미지를 만들어 폴더에 저장. 키가 채팅 기록에 남지 않음</td></tr>
+      <tr><td>프롬프트 파일을 읽어 이미지를 한꺼번에 만드는 스크립트 (<code>muse_generate.py</code>)</td><td>fal.ai (Muse Image), Python</td><td>대표 사진과 단계 사진 8장을 명령 한 줄로 만들어 정해진 경로에 저장. ChatGPT처럼 내려받아 옮기는 일이 없어짐 (한 장 약 $0.01)</td></tr>
+      <tr><td>같은 프롬프트로 여러 모델 비교</td><td>fal.ai (FLUX schnell, Z-Image Turbo, Ideogram 등)</td><td>한 장에 $0.003~0.2로 가격 차이가 큼. 용도(시안, 글자 넣기, 고품질)별로 모델을 고를 수 있게 됨</td></tr>
+      <tr><td>이미지 편집 모델로 일부만 바꾸기</td><td>fal.ai edit 모델</td><td>새로 그리지 않고 김치 → 백김치처럼 말한 부분만 교체</td></tr>
+      <tr><td>커밋으로 버전 남기고 되돌리기 (<code>git restore</code>, <code>git show</code>)</td><td>git, GitHub</td><td>망친 레시피를 정상 버전으로 복구하면서 망친 기록도 그대로 남김</td></tr>
+      <tr><td>에이전트에게 결재권자 역할 맡기기</td><td>Claude Code</td><td>합계뿐 아니라 본문·붙임 불일치, 규정 충돌까지 찾아냄. 반려 조건이 체크리스트가 되어 3차에 결재</td></tr>
+      <tr><td>내용 파일 하나로 Word·한글 동시 생성</td><td>Claude Code, Word, 한글</td><td>내용을 한 번 고치면 docx·hwpx·PDF가 함께 맞춰짐</td></tr>
+      <tr><td>엑셀 합계를 수식으로 넣고 대시보드로 시각화</td><td>Excel, 브라우저</td><td>두 시트 검산 차이 0원 확인. "돈이 샌 범인"과 다음 달 작전을 한 화면에서 봄</td></tr>
+      <tr><td>HTML 한 파일 웹사이트를 요청 → 피드백으로 7번 다듬기</td><td>Claude Code, 브라우저</td><td>OTT 스타일 홈페이지 완성. 참고 화면을 구체적으로 말할수록 한 번에 맞음</td></tr>
+      <tr><td>그림 주소를 GitHub raw 주소로 바꾸기</td><td>GitHub</td><td>HTML 파일 하나만 받아도 그림이 보임</td></tr>
+    </table>
+  </div>
+
+  <h3><span class="badge">Week 1</span>서브에이전트 · 이미지 생성</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>기법</th><th>사이트 · 도구</th><th>효과</th></tr>
+      <tr><td>한 가지 일만 하는 서브에이전트 만들기 (<code>.claude/agents/</code>)</td><td>Claude Code</td><td>레시피·장보기, 일기 각색을 매번 같은 형식으로 받음</td></tr>
+      <tr><td>같은 에이전트를 Codex 형식으로도 만들어 두기 (<code>.codex/agents/*.toml</code>)</td><td>Claude Code, Codex</td><td>Claude Code가 아닌 Codex에서도 레시피·K-Drama 에이전트를 같은 규칙으로 씀</td></tr>
+      <tr><td>에이전트 여러 개 동시 실행</td><td>Claude Code</td><td>레시피 3개를 한 번에 작성</td></tr>
+      <tr><td>집 재고를 파일로 관리하고 장보기 계산</td><td>Claude Code (recipe-agent)</td><td>해 먹기 38,430원 vs 배달 109,000원 비교, 남은 재료를 다음 주에 반영</td></tr>
+      <tr><td>여러 번 대화하며 결과물 다듬기</td><td>Claude Code (kdrama-diary-agent)</td><td>평범한 일기가 1차 → 3차를 거쳐 반전 있는 드라마 대본이 됨</td></tr>
+      <tr><td>영어 이미지 프롬프트로 단계 사진 만들기</td><td>ChatGPT (웹)</td><td>레시피 단계 사진과 6컷 만화 완성. 단, PC 저장 불가·한 번에 10장 제한이 있어 직접 내려받음</td></tr>
+      <tr><td>콜라주를 칸별로 자르고 PNG → JPG 변환</td><td>Claude Code</td><td>한 장으로 나온 그림을 단계별 사진으로 나눠 씀. 용량도 줄어듦</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="tools">
+  <h2>쓴 도구와 사이트</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>도구 / 사이트</th><th>어디에 썼나</th><th>어떻게 쓰나</th></tr>
+      <tr><td><strong>Claude Code</strong><br><span class="muted">데스크톱 앱</span></td><td>모든 퀘스트</td><td>말로 요청하면 파일 만들기, 고치기, 변환, 검산까지 해 줌</td></tr>
+      <tr><td><strong>ChatGPT</strong><br><span class="muted">웹</span></td><td>레시피 단계 사진, 6컷 만화, 망친 레시피 사진</td><td>영어 프롬프트를 붙여 넣어 이미지 생성 → 내려받아 폴더에 넣기</td></tr>
+      <tr><td><strong>fal.ai</strong><br><a href="https://fal.ai" target="_blank" rel="noopener">fal.ai</a></td><td>2주차 수업</td><td>API 키를 발급받아 Claude가 코드로 이미지를 만들게 함</td></tr>
+      <tr><td><strong>GitHub</strong></td><td>제출, 공유</td><td>커밋하고 푸시해서 올림. 그림 주소는 <code>raw.githubusercontent.com/...</code> 사용</td></tr>
+      <tr><td><strong>git</strong></td><td>2주차 퀘스트 1</td><td>버전 기록과 되돌리기</td></tr>
+      <tr><td><strong>Word · 한글 · Excel</strong></td><td>기안서, 가계부</td><td>Claude가 만든 docx, hwpx, xlsx를 직접 열어 확인하고 PDF로 저장</td></tr>
+      <tr><td><strong>브라우저</strong></td><td>대시보드, 홈페이지</td><td>HTML 파일을 더블클릭하면 열림</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="week1">
+  <h2>1주차 — 에이전트 만들기</h2>
+
+  <div class="card">
+    <h3>서브에이전트란</h3>
+    <p>한 가지 일만 하는 Claude를 따로 만들어 두는 것입니다. <code>.claude/agents/이름.md</code> 파일에 역할과 규칙을 적어 둡니다.</p>
+    <ul>
+      <li><strong>recipe-agent</strong> — 레시피 모드와 주간 장보기 모드(집 재고를 빼고 살 것만 계산)</li>
+      <li><strong>kdrama-diary-agent</strong> — 일기를 드라마 대본으로 바꿈. 사실은 그대로 두고 연출만 각색</li>
+      <li>여러 개를 한 번에 시킬 수 있습니다. 레시피 3개를 에이전트 3개가 동시에 작성했습니다.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Codex에서도 같은 에이전트 쓰기</h3>
+    <p>같은 두 에이전트를 Codex 형식으로도 <code>.codex/agents/</code>에 만들어 두었습니다. 내용은 같고 파일 형식만 다릅니다.</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th></th><th>Claude Code</th><th>Codex</th></tr>
+        <tr><td>위치</td><td><code>.claude/agents/이름.md</code></td><td><code>.codex/agents/이름.toml</code></td></tr>
+        <tr><td>이름·설명</td><td>맨 위 <code>---</code> 사이에 <code>name:</code>, <code>description:</code></td><td><code>name = "..."</code>, <code>description = '...'</code></td></tr>
+        <tr><td>역할·규칙</td><td><code>---</code> 아래 본문</td><td><code>developer_instructions = """ ... """</code></td></tr>
+        <tr><td>쓸 도구·모델</td><td><code>tools:</code>, <code>model:</code></td><td>—</td></tr>
+      </table>
+    </div>
+    <div class="tip">
+      <strong>효과</strong>
+      어느 AI 도구를 쓰든 같은 규칙으로 레시피와 드라마 대본을 받을 수 있습니다. 규칙을 고칠 때는 두 파일을 함께 고쳐야 합니다.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>결과물은 여러 번 대화하며 다듬기</h3>
+    <p>1차 "일기를 K-Drama로 바꿔줘" → 2차 "세 사람 입장을 다르게" → 3차 "반전 엔딩 넣어줘" 순서로 키웠습니다. 한 번에 완성하려 하지 말고 고칠 점을 하나씩 말하는 게 빠릅니다.</p>
+  </div>
+
+  <div class="card">
+    <h3>ChatGPT로 이미지 만들 때 막혔던 점</h3>
+    <ul>
+      <li>웹 ChatGPT는 <strong>내 PC에 파일을 저장하지 못합니다.</strong> 직접 내려받아 폴더에 넣었습니다.</li>
+      <li>한 번에 <strong>10장까지만</strong> 만들 수 있습니다.</li>
+    </ul>
+    <div class="tip">
+      <strong>해결 방법</strong>
+      한 요리를 끝까지 해 보고 같은 방법을 반복했습니다. 콜라주로 나온 그림은 Claude에게 칸별로 잘라 달라고 하고, 원본 PNG는 JPG로 바꿔서 썼습니다.
+    </div>
+  </div>
+</section>
+
+<section id="class2">
+  <h2>2주차 수업 — fal.ai로 이미지 만들기</h2>
+
+  <div class="card">
+    <h3>진행 순서</h3>
+    <ol>
+      <li>fal.ai에 가입합니다. 시작 주소: <a href="https://fal.ai/onboarding?returnTo=%2Fexplore%2Fimage" target="_blank" rel="noopener"><code>https://fal.ai/onboarding?returnTo=%2Fexplore%2Fimage</code></a></li>
+      <li>대시보드에서 <strong>API 키를 발급</strong>합니다.</li>
+      <li>키는 채팅에 붙여 넣지 말고 <strong>환경변수로 등록</strong>합니다. 채팅에 붙여 넣은 키는 기록에 남습니다.
+<pre><code>$env:FAL_KEY = "&lt;발급받은 키&gt;"</code></pre></li>
+      <li>그다음부터는 말로만 요청하면 됩니다. 모델 추천, 여러 모델로 같은 그림 비교, 일부만 바꾸는 편집, 결과 정리까지 해 줍니다.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>프롬프트 파일로 이미지 한꺼번에 만들기 — <code>muse_generate.py</code></h3>
+    <p>레시피 에이전트가 만든 이미지 프롬프트 마크다운을 읽어 fal.ai(Muse Image)로 사진을 만들고, 파일에 적힌 경로에 바로 저장하는 Python 스크립트입니다. <span class="muted">위치: week-2/class/muse_generate.py</span></p>
+    <p><strong>프롬프트 파일 형식</strong> — 항목마다 <code>## 제목</code>, <code>파일:</code>, <code>Prompt:</code> 세 줄</p>
+<pre><code>## step1 — 단호박 손질하기
+파일: 레시피_단계이미지/단호박푸딩/step1.jpg
+Prompt: A wooden cutting board in a real home kitchen ...</code></pre>
+    <p><strong>쓰는 법</strong> (PowerShell)</p>
+<pre><code>$env:FAL_KEY = "&lt;발급받은 키&gt;"
+python muse_generate.py 단호박푸딩_이미지프롬프트.md              # 전부 생성
+python muse_generate.py 단호박푸딩_이미지프롬프트.md --only 대표   # 제목에 '대표'가 든 것만
+python muse_generate.py 단호박푸딩_이미지프롬프트.md --dry-run     # 돈 안 쓰고 목록만 확인
+python muse_generate.py 단호박푸딩_이미지프롬프트.md --force       # 이미 있는 그림도 다시 만들기</code></pre>
+    <ul>
+      <li>이미 있는 그림은 건너뜁니다. 다시 돌려도 같은 그림에 두 번 돈이 나가지 않습니다.</li>
+      <li>키는 환경변수 <code>FAL_KEY</code>에서 읽습니다. 코드에 키를 적지 않습니다.</li>
+      <li>요금은 한 장에 약 $0.01입니다. 대표 1장과 단계 7장을 합쳐 약 $0.08입니다.</li>
+    </ul>
+    <div class="tip">
+      <strong>효과 — 1주차 ChatGPT 방식과 비교</strong>
+      1주차에는 ChatGPT에서 만들고, 내려받고, 이름을 바꾸고, 콜라주를 잘라야 했습니다. 이제는 명령 한 줄이면 레시피가 가리키는 자리에 그림이 바로 들어갑니다.
+    </div>
+  </div>
+
+  <h3>가성비 모델 <span class="muted">(1장 기준, 쓰기 전에 fal 모델 페이지에서 가격 다시 확인)</span></h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>구분</th><th>모델</th><th>대략 가격</th><th>특징</th></tr>
+      <tr><td>아주 쌈</td><td>FLUX.1 [schnell]</td><td>약 $0.003</td><td>가장 싸고 빠름. 시안을 많이 뽑을 때</td></tr>
+      <tr><td>아주 쌈</td><td>Z-Image Turbo</td><td>약 $0.005</td><td>빠르고 저렴</td></tr>
+      <tr><td>수업 실습</td><td>Muse Image</td><td>약 $0.01</td><td>단호박 푸딩 사진에 사용</td></tr>
+      <tr><td>글자 넣을 때</td><td>Ideogram V3 Turbo</td><td>약 $0.03</td><td>그림 속 글자를 잘 씀 → 썸네일에 유리</td></tr>
+      <tr><td>글자 넣을 때</td><td>Recraft V4</td><td>약 $0.035~0.04</td><td>디자인·텍스트 작업에 강함</td></tr>
+      <tr><td>고급</td><td>Nano Banana 2 / Pro, GPT Image 2</td><td>약 $0.08~0.21</td><td>품질 최상위, 비쌈</td></tr>
+    </table>
+  </div>
+
+  <h3>생성 모델과 편집 모델의 차이</h3>
+  <div class="grid">
+    <div class="card">
+      <span class="badge">생성</span><strong>text-to-image</strong>
+      <p>글(프롬프트)만 주면 새 그림을 처음부터 만듭니다.<br><span class="muted">예: "식혜, 김밥, 김치가 있는 사진"</span></p>
+    </div>
+    <div class="card">
+      <span class="badge">편집</span><strong>image edit</strong>
+      <p>기존 사진 + 글을 주면 원래 사진은 살리고 말한 부분만 바꿉니다.<br><span class="muted">예: "이 사진에서 김치만 백김치로 바꿔줘"</span></p>
+    </div>
+  </div>
+
+  <div class="warn">
+    <strong>API 키 주의</strong>
+    키는 비밀번호처럼 다룹니다. 공개 저장소이므로 README, 코드, 스크린샷, 채팅에 키를 적지 않습니다. 노출되면 fal.ai 대시보드에서 바로 삭제하고 새로 발급합니다. 이미지 생성은 유료라서 한 번에 너무 많이 만들지 않습니다.
+  </div>
+
+  <div class="card">
+    <h3>마크다운을 문서 파일로 바꾸기</h3>
+    <p>마크다운으로 만든 결과물은 "docx로 변환해줘", "pdf로도 변환해줘"라고 하면 Word나 PDF로 바꿔 줍니다. 다른 사람에게 바로 보낼 수 있습니다.</p>
+  </div>
+</section>
+
+<section id="quests2">
+  <h2>2주차 퀘스트별 방법</h2>
+
+  <div class="card">
+    <h3>Q1 타임머신 — git 기본</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>하고 싶은 것</th><th>방법</th></tr>
+        <tr><td>저장소 시작</td><td><code>git init</code> → 첫 커밋</td></tr>
+        <tr><td>커밋하기 전 수정 버리기</td><td><code>git restore</code> <span class="muted">("지금 작업한 거 뒤로 돌려줘")</span></td></tr>
+        <tr><td>커밋한 뒤 예전 버전으로 돌아가기</td><td><code>git show &lt;커밋번호&gt;:파일 &gt; 파일</code> → 새 커밋</td></tr>
+        <tr><td>기록 보기</td><td><code>git log --oneline</code></td></tr>
+      </table>
+    </div>
+    <div class="tip">
+      <strong>되돌리는 두 가지 방법</strong>
+      새 커밋으로 되돌리면 망친 기록도 남습니다. <code>git reset</code>은 기록까지 지웁니다. 기록이 남는 쪽을 골랐습니다.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Q2 기안서 결재 — 에이전트에게 역할 맡기기</h3>
+    <ul>
+      <li>역할을 주는 요청: <em>"너는 예산과 안전에 깐깐한 대표이사야. 결재할지 반려할지 정하고, 반려면 무엇을 고쳐야 하는지 review.md로 저장해줘"</em></li>
+      <li>고친 뒤 <em>"수정했어 다시 확인해줘"</em>로 다시 심사받기를 반복합니다. 두 번 반려된 뒤 세 번째에 결재받았습니다.</li>
+      <li>내용 파일(<code>content.json</code>) 하나에서 Word(docx)와 한글(hwpx)을 함께 만들고, PDF는 Word에서 저장했습니다.</li>
+      <li>상신할 때마다 <code>v1</code>, <code>v2</code>처럼 판 번호를 붙여 PDF를 남겨 둡니다. 덮어쓰면 나중에 비교할 수 없습니다.</li>
+      <li>반려 사유를 "필수 / 권고"로 나눠 받으면 다음 수정이 체크리스트처럼 쉬워집니다. 고치다가 새로 생긴 실수가 없는지도 확인합니다.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Q3 돈 탐정 — 데이터에서 엑셀, 대시보드로</h3>
+    <ul>
+      <li>가상 지출 데이터를 CSV로 만들고 <code>budget.xlsx</code>로 정리했습니다.</li>
+      <li>엑셀 합계는 숫자로 적지 않고 <strong>수식</strong>(<code>SUM</code>, <code>SUMIF</code>, <code>COUNTIF</code>)으로 넣었습니다. 두 시트를 서로 검산할 수 있습니다.</li>
+      <li>엑셀을 한 번 열어 저장한 뒤, 그 값을 읽어 <code>dashboard.html</code>을 만들었습니다. 인터넷 없이도 열립니다.</li>
+      <li>건수를 억지로 맞추면 데이터가 어색해집니다.</li>
+      <li>"돈이 샌 범인"은 금액이 제일 큰 항목이 아닙니다. 대출처럼 정해진 돈은 빼고 줄일 수 있는 돈 중에서 찾습니다.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Q4 드라마 홈페이지 — HTML 한 파일로 사이트 만들기</h3>
+    <ul>
+      <li>재료(대본, 만화)를 주고 "공식 홈페이지 만들어줘" → 요구사항 추가 → 디자인 바꾸기 → 휴대폰 화면 대응 순서로 7번 다듬었습니다.</li>
+      <li><strong>참고할 화면을 구체적으로 말해야 합니다.</strong> "디즈니 디자인"이라고 하자 동화풍이 나왔고, 원래 원한 것은 "디즈니 플러스 앱 화면"이었습니다.</li>
+      <li>휴대폰 확인은 Claude가 375×812 크기로 열어 직접 봤습니다. 휴대폰 화면은 컴퓨터 화면을 줄이는 게 아니라 따로 배치해야 합니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="common">
+  <h2>공통으로 배운 문제 해결</h2>
+
+  <div class="card">
+    <h3>GitHub에서 HTML 하나만 받으면 그림이 안 보이는 문제</h3>
+    <p><strong>원인:</strong> HTML은 그림을 품지 않고, 옆 폴더에 있는 그림의 <strong>위치만</strong> 가리킵니다. 파일 하나만 받으면 옆에 그림이 없습니다.</p>
+    <p><strong>해결:</strong> 그림 주소를 GitHub 주소로 바꿨습니다.</p>
+<pre><code>만화/panel1.jpg
+→ https://raw.githubusercontent.com/계정/저장소/main/폴더/만화/panel1.jpg</code></pre>
+    <div class="warn">
+      <strong>알아 둘 점</strong>
+      인터넷이 연결돼 있어야 그림이 보입니다. 그림을 바꾸면 <code>main</code>에 푸시해야 반영됩니다.
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>.gitignore로 올리지 않을 것 빼기</h3>
+      <p>원본 PNG, zip 백업, <code>node_modules</code>, 따로 관리하는 <code>TM/</code> 폴더는 저장소에 넣지 않았습니다.</p>
+    </div>
+    <div class="card">
+      <h3>README에 근거 남기기</h3>
+      <p>퀘스트마다 "포인트 획득 근거" 표, 대화 스크린샷, 만든 과정(차수별 요청과 바뀐 점), 배운 점을 적었습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="todo">
+  <h2>아직 비어 있는 부분</h2>
+  <ul>
+    <li>2주차 수업 노트(<a href="week-2/class/README.md">week-2/class/README.md</a>)의 "작성 필요" 칸 — 키를 등록한 방식, 비교한 모델 3개와 결과 그림, 쓴 편집 모델</li>
+    <li>Q4 드라마 홈페이지의 메인 포스터</li>
+    <li>최상위 <a href="README.md">README.md</a> 목차에 2주차 Q3·Q4 링크</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>harbor.school 과제 · 공부 정리 · 마지막 갱신 Week 2 (2026-12-09)</footer>
+
+</body>
+</html>
