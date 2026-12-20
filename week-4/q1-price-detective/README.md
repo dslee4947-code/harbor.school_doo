@@ -38,6 +38,8 @@
 |---|---|
 | [탐정수첩.md](탐정수첩.md) | 물건별 가격표, 쇼핑몰 링크, 캡처, 리뷰 요약, 판결 |
 | [report.html](report.html) | 탐정수첩을 바탕으로 만든 비교표 보고서 (브라우저로 열기) |
+| [report-share.html](report-share.html) | 보고서의 사진을 모두 파일 안에 넣은 한 파일 버전 — 이 파일 하나만 보내도 열림 |
+| [report.png](report.png) | 보고서 전체를 사진 한 장으로 찍은 것 — 단톡방 공유용 |
 | [screenshots/coupang-jbl-flip7.jpg](screenshots/coupang-jbl-flip7.jpg) | 쿠팡 JBL 플립 7 — 139,900원 (최저가) |
 | [screenshots/11st-jbl-flip7.jpg](screenshots/11st-jbl-flip7.jpg) | 11번가 JBL 플립 7 — 148,900원 |
 | [screenshots/coupang-marshall-emberton3.jpg](screenshots/coupang-marshall-emberton3.jpg) | 쿠팡 마샬 엠버튼 3 — 221,100원 |
