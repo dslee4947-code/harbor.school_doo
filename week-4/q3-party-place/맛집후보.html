@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연말 모임 맛집 후보 5곳 — 신사역</title>
+<meta name="claude:search" content="신사역 근처 연말 모임 식당 후보 다섯 곳을 비교하는 페이지입니다. 가게별 대표 메뉴, 카카오맵 별점, 단체석, 주차, 토요일 영업시간, 1인 예상 금액을 카드와 표로 보여 주고 추천순·가격순·별점순으로 정렬할 수 있습니다. 눈 내리는 크리스마스 분위기의 어두운 초록·빨강 디자인이며, 단톡방 투표용 맛집 비교표입니다.">
+<style>
+  @import url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css');
+  :root{
+    --bg:#13201b; --card:#fffaf2; --ink:#2b2420; --muted:#7a6d63;
+    --red:#c8372d; --green:#2f6b4f; --gold:#e8b04a; --line:#eadfce;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);
+    background:radial-gradient(circle at 20% 0%,#24412f 0,transparent 50%),radial-gradient(circle at 90% 10%,#4a1f1c 0,transparent 45%),var(--bg);min-height:100vh}
+  .snow{position:fixed;inset:0;pointer-events:none;background-image:
+    radial-gradient(2px 2px at 20px 30px,#fff8,transparent),radial-gradient(2px 2px at 120px 80px,#fff6,transparent),
+    radial-gradient(1.5px 1.5px at 200px 150px,#fff7,transparent),radial-gradient(2px 2px at 300px 40px,#fff5,transparent);
+    background-size:340px 200px;animation:fall 18s linear infinite;opacity:.7}
+  @keyframes fall{to{background-position:0 600px}}
+  @media (prefers-reduced-motion:reduce){.snow{animation:none}}
+  .wrap{max-width:1100px;margin:0 auto;padding:40px 20px 60px;position:relative}
+  header{color:#fff;text-align:center;margin-bottom:28px}
+  .lights{font-size:22px;letter-spacing:6px}
+  h1{font-size:clamp(26px,5vw,40px);margin:10px 0 8px;font-weight:800}
+  header p{margin:0;color:#e9dccb;font-size:15px}
+  .cond{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+  .chip{background:#ffffff1a;border:1px solid #ffffff33;color:#fff;border-radius:999px;padding:6px 14px;font-size:14px}
+  .winner{background:linear-gradient(135deg,#fff7e6,#ffe9c2);border:2px solid var(--gold);border-radius:20px;padding:22px 24px;margin:0 0 26px;box-shadow:0 10px 30px #0006}
+  .winner .badge{display:inline-block;background:var(--red);color:#fff;border-radius:8px;padding:4px 10px;font-weight:700;font-size:13px}
+  .winner h2{margin:10px 0 6px;font-size:24px}
+  .winner ul{margin:8px 0 0;padding-left:20px;line-height:1.7}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .controls button{border:0;border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;background:#ffffff1f;color:#fff}
+  .controls button.on{background:var(--gold);color:#2b2420;font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .card{background:var(--card);border-radius:18px;padding:20px;position:relative;box-shadow:0 8px 24px #0005;display:flex;flex-direction:column}
+  .card.top{outline:3px solid var(--gold)}
+  .rank{position:absolute;top:-12px;left:16px;background:var(--green);color:#fff;border-radius:10px;padding:3px 10px;font-weight:800;font-size:14px}
+  .card.top .rank{background:var(--red)}
+  .card h3{margin:10px 0 2px;font-size:20px}
+  .vibe{color:var(--muted);font-size:14px;margin:0 0 12px;line-height:1.5}
+  .stars{color:var(--red);font-weight:800}
+  dl{display:grid;grid-template-columns:76px 1fr;gap:6px 10px;margin:0 0 12px;font-size:14px}
+  dt{color:var(--muted)} dd{margin:0}
+  .ok{color:var(--green);font-weight:700}
+  .price{font-size:22px;font-weight:800}
+  .price small{font-size:13px;color:var(--muted);font-weight:500}
+  .bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0 12px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold))}
+  .bad{background:#fbe9e6;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:12px}
+  .bad b{color:var(--red)}
+  .links{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .links a{font-size:13px;text-decoration:none;border-radius:8px;padding:6px 10px}
+  .links .map{background:#fee500;color:#191919;font-weight:700}
+  .links .ig{background:#f3e7ff;color:#6a2fa0}
+  h2.sec{color:#fff;margin:36px 0 12px;font-size:20px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:14px}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+  th{background:#f3e6d3}
+  .table-wrap{overflow-x:auto;border-radius:14px}
+  footer{color:#cbbfae;font-size:13px;margin-top:28px;line-height:1.7}
+  footer a{color:#f0d9a8}
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <div class="lights" aria-hidden="true">🎄✨🔴🟢🟡✨🎄</div>
+    <h1>연말 모임 맛집 후보 5곳</h1>
+    <p>인스타그램 #신사맛집으로 찾고, 카카오맵으로 확인했습니다 · 2026-12-20 조사</p>
+    <div class="cond">
+      <span class="chip">📅 12/26(토) 저녁</span><span class="chip">👥 8명</span>
+      <span class="chip">📍 신사역 근처</span><span class="chip">💰 1인 4만 원 이하</span>
+      <span class="chip">🪑 단체석</span><span class="chip">🚗 주차</span>
+    </div>
+  </header>
+
+  <section class="winner">
+    <span class="badge">🏆 총무의 1등</span>
+    <h2>진대감 신사점 — 한우차돌삼합</h2>
+    <ul>
+      <li>단체석 + 프라이빗룸, 주차는 매장 앞 + 제휴 호텔 <b>무료 3대</b> + 발렛까지. 조건을 가장 확실하게 채웁니다.</li>
+      <li>카카오맵 <b>★4.1</b>로 후보 중 가장 높고, 직원이 고기를 구워 줘서 총무도 편하게 먹습니다.</li>
+      <li>1인 약 3.9만 원. 토요일 21:30에 닫으니 <b>6시 시작 → 9시 반 2차</b>로 계획하세요.</li>
+    </ul>
+  </section>
+
+  <div class="controls" role="group" aria-label="정렬">
+    <button class="on" data-sort="rank">총무 추천순</button>
+    <button data-sort="price">싼 순</button>
+    <button data-sort="star">별점순</button>
+    <button data-sort="walk">가까운 순</button>
+    <button data-sort="late">늦게까지 하는 순</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <h2 class="sec">한눈에 비교</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>가게</th><th>대표 메뉴</th><th>별점</th><th>단체석</th><th>주차</th><th>토요일</th><th>1인 예상</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <h2 class="sec">아깝게 빠진 곳</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>가게</th><th>카카오맵</th><th>빠진 이유</th></tr></thead>
+      <tbody>
+        <tr><td>꿉당 신사점</td><td>★4.1 (318)</td><td>미쉐린 빕구르망 목살집이지만 주차장 없음, 웨이팅 김</td></tr>
+        <tr><td>청우참치</td><td>★4.5 (35)</td><td>별점은 최고인데 토요일 휴무</td></tr>
+        <tr><td>신비갈비살 본점</td><td>★4.0 (15)</td><td>주차장 없음, 예산 초과</td></tr>
+        <tr><td>해돈지</td><td>★4.3 (14)</td><td>주차는 공영주차장만</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    1인 예상 금액은 카카오맵 메뉴 가격으로 8명 분량을 계산하고 술값(1인 약 7천 원)을 더한 추정치입니다. 걷는 시간은 좌표 거리로 계산한 추정치입니다.<br>
+    예약 버튼, 결제, 전화번호 입력은 총무가 직접 합니다. 🙂
+  </footer>
+</div>
+
+<script>
+const places = [
+  {rank:1,name:"진대감 신사점",menu:"한우차돌삼합 32,000원",vibe:"직원이 1++ 한우 차돌을 구워 주는 넓고 깔끔한 고깃집",star:4.1,reviews:45,group:"단체석·프라이빗룸",parking:"매장 앞 5~6대 + 호텔 3대 무료, 발렛 5천 원",sat:"11:30~21:30",close:21.5,price:39000,walk:5,bad:"토요일 21:30 마감, 예산이 거의 꽉 참",map:"https://place.map.kakao.com/17678577",ig:"https://www.instagram.com/p/De3U7CZtEUO/"},
+  {rank:2,name:"닭한마리감자탕 신사본점",menu:"닭한마리(5인) 75,000원",vibe:"20년 된 노포, 죽까지 먹는 푸짐한 냄비 모임",star:4.0,reviews:50,group:"단체석·단체 예약",parking:"유료 120분 5천 원, 18시 이후 발렛",sat:"10:00~22:30",close:22.5,price:29000,walk:2,bad:"연말 느낌의 근사한 분위기는 아님",map:"https://place.map.kakao.com/1114352509",ig:"https://www.instagram.com/p/DgHuLu6o38C/"},
+  {rank:3,name:"대봉집 신사본점",menu:"한우차돌삼합 29,000원",vibe:"요즘 인스타에서 뜨는 차돌 육회쌈, 지하 룸",star:null,reviews:30,group:"단체석·프라이빗룸",parking:"유료 주차, 근처 공영주차장",sat:"16:00~24:00",close:24,price:35000,walk:5,bad:"카카오맵 별점이 공개되지 않음",map:"https://place.map.kakao.com/1853910181",ig:"https://www.instagram.com/p/DgKM4fJx4pl/"},
+  {rank:4,name:"송쉐프 본점",menu:"낙지삼선짬뽕 15,000원 + 탕수육",vibe:"짬뽕 맛집, 분리된 룸에서 시끌벅적 연말모임",star:3.6,reviews:143,group:"단체석·룸",parking:"매장 앞 주차, 발렛 5천 원",sat:"11:00~21:30",close:21.5,price:35000,walk:6,bad:"별점 3.6, 요리 가격은 전화로 확인 필요",map:"https://place.map.kakao.com/1262079557",ig:"https://www.instagram.com/p/De3U7CZtEUO/"},
+  {rank:5,name:"부산아구",menu:"아구찜(중) 50,000원",vibe:"신사역 바로 앞 아구찜 노포, 새벽 1시까지",star:3.3,reviews:78,group:"단체석",parking:"발렛 가능, 근처 공영주차장",sat:"10:00~01:00",close:25,price:33000,walk:1,bad:"별점 3.3으로 가장 낮음, 자체 주차장 없음",map:"https://place.map.kakao.com/25040567",ig:"https://www.instagram.com/p/DciUxSsEXaf/"}
+];
+const won = n => (n/10000).toFixed(1).replace('.0','') + "만 원";
+const starTxt = p => p.star ? `<span class="stars">★${p.star.toFixed(1)}</span> (후기 ${p.reviews})` : `별점 비공개 (후기 ${p.reviews})`;
+function render(list){
+  document.getElementById('grid').innerHTML = list.map(p => `
+    <article class="card ${p.rank===1?'top':''}">
+      <span class="rank">${p.rank===1?'🏆 1등':'후보 '+p.rank}</span>
+      <h3>${p.name}</h3>
+      <p class="vibe">${p.vibe}</p>
+      <div class="price">${won(p.price)} <small>1인 예상 · 예산 4만 원</small></div>
+      <div class="bar"><i style="width:${Math.min(100,p.price/400)}%"></i></div>
+      <dl>
+        <dt>대표 메뉴</dt><dd>${p.menu}</dd>
+        <dt>별점</dt><dd>${starTxt(p)}</dd>
+        <dt>단체석</dt><dd class="ok">✔ ${p.group}</dd>
+        <dt>주차</dt><dd class="ok">✔ ${p.parking}</dd>
+        <dt>토요일</dt><dd>${p.sat}</dd>
+        <dt>신사역</dt><dd>걸어서 약 ${p.walk}분</dd>
+      </dl>
+      <div class="bad"><b>아쉬운 점</b> · ${p.bad}</div>
+      <div class="links">
+        <a class="map" href="${p.map}" target="_blank" rel="noopener">카카오맵</a>
+        <a class="ig" href="${p.ig}" target="_blank" rel="noopener">찾은 인스타 글</a>
+      </div>
+    </article>`).join('');
+  document.getElementById('tbody').innerHTML = list.map(p => `
+    <tr><td>${p.rank}</td><td><a href="${p.map}" target="_blank" rel="noopener">${p.name}</a></td><td>${p.menu}</td>
+    <td>${p.star ? "★"+p.star.toFixed(1) : "비공개"}</td><td>${p.group}</td><td>${p.parking}</td><td>${p.sat}</td><td>${won(p.price)}</td></tr>`).join('');
+}
+const sorters = {
+  rank:(a,b)=>a.rank-b.rank, price:(a,b)=>a.price-b.price,
+  star:(a,b)=>(b.star||0)-(a.star||0), walk:(a,b)=>a.walk-b.walk, late:(a,b)=>b.close-a.close
+};
+document.querySelectorAll('.controls button').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.controls button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  render([...places].sort(sorters[btn.dataset.sort]));
+}));
+render(places);
+</script>
+</body>
+</html>
