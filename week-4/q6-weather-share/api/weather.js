@@ -99,6 +99,7 @@ module.exports = async function handler(req, res) {
       tomorrowMorning: morning
         ? { temp: Math.round(morning.main.temp), feels: Math.round(morning.main.feels_like), kind: kindOf(morning.weather[0].id), desc: morning.weather[0].description, pop: Math.round(morning.pop * 100) }
         : null,
+      tz, // 현지 시간대 (초). 해외 도시에서 현지 시각을 보여 줄 때 씀
       updatedAt: new Date().toISOString(),
     }, 'public, s-maxage=600, stale-while-revalidate=600'); // 같은 동네는 10분 동안 저장된 답을 써서 호출 한도를 아낀다
   } catch (e) {

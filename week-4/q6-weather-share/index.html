@@ -34,8 +34,8 @@
     }
     main { max-width: 440px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); position: relative; z-index: 1; }
     .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .date { font-size: 13px; color: var(--sub); }
-    .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .date { font-size: 13px; color: var(--sub); flex-shrink: 0; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; padding: 2px 0; }
     .chips::-webkit-scrollbar { display: none; }
     .chip { border: 0; padding: 7px 12px; border-radius: 999px; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .chip.on { background: var(--accent); color: #fff; }
@@ -123,6 +123,12 @@
     const PLACES = [
       { id: 'sinsa',   name: '신사동', sub: '서울 강남구', lat: 37.5240, lon: 127.0226 },
       { id: 'bundang', name: '분당',   sub: '경기 성남시', lat: 37.3827, lon: 127.1189 },
+      { id: 'daejeon', name: '대전',   sub: '대전광역시', lat: 36.3504, lon: 127.3845 },
+      { id: 'busan',   name: '부산',   sub: '부산광역시', lat: 35.1796, lon: 129.0756 },
+      { id: 'jeju',    name: '제주',   sub: '제주특별자치도', lat: 33.4996, lon: 126.5312 },
+      { id: 'tokyo',   name: '🇯🇵 도쿄', sub: '일본', lat: 35.6762, lon: 139.6503 },
+      { id: 'newyork', name: '🇺🇸 뉴욕', sub: '미국', lat: 40.7128, lon: -74.0060 },
+      { id: 'paris',   name: '🇫🇷 파리', sub: '프랑스', lat: 48.8566, lon: 2.3522 },
     ];
 
     // 날씨 종류 → 캐릭터 그림 (그림은 맑음·비·눈 3장. 흐림·안개는 맑음 그림을 흐리게)
@@ -185,6 +191,7 @@
         b.textContent = p.name;
         b.onclick = () => { place = p; localStorage.setItem('dong', p.id); history.replaceState(null, '', `?dong=${p.id}`); render(); };
         $('chips').appendChild(b);
+        if (p.id === place.id) requestAnimationFrame(() => b.scrollIntoView({ inline: 'center', block: 'nearest' }));
       }
     }
 
@@ -259,9 +266,15 @@
         document.body.className = `${w.now.kind}${w.now.night ? ' night' : ''}`;
         setCharacter(w.now.kind, w.now.night);
         sky(w.now.kind);
+        // 해외 도시는 현지 시각을 같이 보여 준다 (한국 = UTC+9 = 32400초)
+        if (typeof w.tz === 'number' && w.tz !== 32400) {
+          const t = new Date(Date.now() + w.tz * 1000);
+          const h = t.getUTCHours(), m = String(t.getUTCMinutes()).padStart(2, '0');
+          $('place').textContent += ` · 현지 ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${m}`;
+        }
         $('temp').textContent = `${w.now.temp}°`;
         $('temp').classList.remove('skeleton');
-        $('desc').textContent = `${k.emoji} ${w.now.desc}`;
+        $('desc').textContent = `${w.now.night && w.now.kind === 'sunny' ? '🌙' : k.emoji} ${w.now.desc}`;
         $('minmax').innerHTML = `최고 <b>${w.today.max}°</b> · 최저 <b>${w.today.min}°</b> · 체감 <b>${w.now.feels}°</b>`;
         const o = outfit(w);
         const needUmb = umbrella(w.umbrella);
