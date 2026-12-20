@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>백패킹 입문자 되는 법 — 공부 노트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --night:#1b1f22; --slate:#252b2f; --card:#2c3337; --card2:#323a3f; --line:#3d464b;
+    --text:#ebe7de; --muted:#9aa3a6; --sky:#aeb6ba;
+    --tent:#e2602d; --tent-soft:rgba(226,96,45,.14); --sage:#c3cc8b; --glow:#f5d98f; --glow-soft:rgba(245,217,143,.12);
+    --mint:#93d3b8; --wood:#5b4637; --grass:#56703d;
+    --v1:#e2602d; --v2:#93d3b8; --v3:#c3cc8b;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--night)}
+  body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#2f383d 0%,transparent 60%),var(--night);color:var(--text);font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;line-height:1.7;font-size:16px;position:relative}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.09;mix-blend-mode:overlay;z-index:50;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  a{color:inherit}
+
+  /* HERO — 해 질 녘 캠핑장 */
+  .hero{position:relative;height:560px;overflow:hidden;color:#fff}
+  .hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
+  .hero .txt{position:relative;z-index:2;max-width:880px;margin:0 auto;padding:54px 24px 0}
+  .kicker{font-size:12px;letter-spacing:.32em;color:#e8ecee;opacity:.8}
+  h1{font-size:44px;margin:10px 0 20px;letter-spacing:-.03em;line-height:1.15;font-weight:800;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+  h1 em{font-style:normal;color:var(--glow)}
+  .time{display:inline-flex;align-items:center;gap:20px;background:rgba(27,31,34,.45);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px 26px;backdrop-filter:blur(6px)}
+  .time .num{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em}
+  .time .lbl{font-size:12px;opacity:.75;margin-top:6px}
+  .time .arrow{font-size:26px;color:var(--tent)}
+  .time .after .num{color:var(--glow);text-shadow:0 0 22px rgba(245,217,143,.55)}
+  .sub{font-size:13px;opacity:.7;margin-top:14px}
+
+  .wrap{max-width:880px;margin:-70px auto 0;padding:0 20px 80px;position:relative;z-index:3}
+
+  .videos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:44px}
+  .vid{background:rgba(44,51,55,.92);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;box-shadow:0 14px 30px rgba(0,0,0,.35);transition:transform .15s,border-color .15s;backdrop-filter:blur(6px)}
+  .vid:hover{transform:translateY(-3px);border-color:var(--glow)}
+  .vid .tag{font-weight:800;font-size:12px;letter-spacing:.04em}
+  .vid .t{font-weight:600;font-size:14px;margin:4px 0;line-height:1.45}
+  .vid .m{font-size:12px;color:var(--muted)}
+  .vid.v1 .tag{color:var(--v1)} .vid.v2 .tag{color:var(--v2)} .vid.v3 .tag{color:var(--v3)}
+  .vid.v1{border-top:3px solid var(--v1)} .vid.v2{border-top:3px solid var(--v2)} .vid.v3{border-top:3px solid var(--v3)}
+
+  section{margin-bottom:46px}
+  h2{font-size:21px;margin:0 0 16px;display:flex;align-items:center;gap:12px;letter-spacing:-.01em}
+  h2 .n{font-size:12px;font-weight:700;color:var(--night);background:var(--glow);border-radius:999px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(245,217,143,.45)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .card.wide{grid-column:1/-1;background:linear-gradient(135deg,#353d42 0%,var(--card) 60%)}
+  .card h3{margin:0 0 8px;font-size:16.5px}
+  .card .ico{font-size:20px;margin-right:4px}
+  .card ul{margin:0;padding-left:18px}
+  .card li{margin:4px 0;font-size:15px;color:#dcd8cf}
+  .card li b,.card li strong{color:#fff}
+  .b{display:inline-block;font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 6px;margin-left:3px;color:var(--night);vertical-align:2px}
+  .b1{background:var(--v1);color:#fff} .b2{background:var(--v2)} .b3{background:var(--v3)}
+  .big4{display:flex;gap:8px;margin:6px 0 10px;flex-wrap:wrap}
+  .big4 span{background:var(--card2);border:1px solid var(--line);color:var(--sage);font-weight:700;font-size:13px;border-radius:999px;padding:3px 12px}
+  .big4 span:first-child{background:var(--tent);border-color:var(--tent);color:#fff;box-shadow:0 0 18px rgba(226,96,45,.4)}
+  .seen{margin-top:12px;background:rgba(147,211,184,.08);border-left:3px solid var(--mint);border-radius:0 8px 8px 0;padding:9px 13px;font-size:13.5px;line-height:1.6;color:#d6dbd6}
+  .seen b{color:#fff}
+  .seen b:first-child{display:block;color:var(--mint);font-size:12px;margin-bottom:2px;letter-spacing:.02em}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+  th,td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;color:#d9d5cc}
+  th{background:var(--card2);font-size:12.5px;color:var(--muted);font-weight:600}
+  td b{color:#fff}
+  tr:last-child td{border-bottom:0}
+  td.me{background:var(--glow-soft);color:var(--glow);font-weight:600}
+
+  .scenes{list-style:none;padding:0;margin:0;counter-reset:s}
+  .scenes li{counter-increment:s;margin-bottom:8px}
+  .scenes a{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;transition:border-color .15s,background .15s}
+  .scenes a:hover{border-color:var(--tent);background:var(--card2)}
+  .scenes a::before{content:counter(s, decimal-leading-zero);font-weight:800;color:var(--tent);font-size:15px;min-width:22px;font-variant-numeric:tabular-nums}
+  .ts{font-weight:700;white-space:nowrap;color:#fff}
+  .play{margin-left:auto;color:var(--tent);font-size:13px;white-space:nowrap}
+
+  .check{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 20px}
+  .check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px;cursor:pointer;color:#dcd8cf}
+  .check label:last-child{border-bottom:0}
+  .check input{accent-color:var(--tent);width:18px;height:18px;margin-top:4px;flex:none}
+  .check input:checked + span{color:var(--muted);text-decoration:line-through}
+  .check small{color:var(--muted)}
+
+  .today{position:relative;overflow:hidden;background:radial-gradient(420px 240px at 18% 100%,rgba(245,217,143,.28),transparent 70%),linear-gradient(160deg,#3b4a3a,#28322b);border:1px solid #4b5b45;border-radius:18px;padding:24px 28px}
+  .today h2 .n{background:var(--tent);color:#fff;box-shadow:0 0 16px rgba(226,96,45,.5)}
+  .today p{margin:6px 0;color:#dfe5d6}
+  .today strong{color:var(--glow);font-size:18px}
+
+  .memo{background:#efe6c8;color:#3a3326;border-radius:3px;padding:16px 20px;transform:rotate(-.5deg);box-shadow:0 10px 24px rgba(0,0,0,.35);font-size:15px}
+  .memo b{color:#2a241a}
+  .memo ul{margin:6px 0 0;padding-left:18px}
+
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 20px}
+  summary{cursor:pointer;font-weight:700}
+  details ol{margin:10px 0 0;padding-left:20px;font-size:15px;color:#dcd8cf}
+  .ans{margin-top:12px;color:var(--muted);font-size:14px;border:0!important;padding:0!important;background:none!important}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px}
+
+  @media (max-width:680px){
+    .hero{height:500px}
+    .videos,.grid{grid-template-columns:1fr}
+    .time{gap:10px;padding:12px 16px}.time .num{font-size:32px}
+    h1{font-size:30px}
+    table{font-size:12.5px} th,td{padding:8px}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d3d8da"/><stop offset=".45" stop-color="#9aa4a9"/><stop offset="1" stop-color="#59646a"/>
+      </linearGradient>
+      <radialGradient id="flare" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(760 205) scale(150)">
+        <stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".12" stop-color="#fff" stop-opacity=".85"/><stop offset=".4" stop-color="#fff6e0" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="tentglow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(655 440) scale(120 80)">
+        <stop offset="0" stop-color="#fff4c4"/><stop offset=".5" stop-color="#e9e3a6"/><stop offset="1" stop-color="#b5bf80"/>
+      </radialGradient>
+      <radialGradient id="ground" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(640 470) scale(380 120)">
+        <stop offset="0" stop-color="#f5d98f" stop-opacity=".35"/><stop offset="1" stop-color="#f5d98f" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset=".62" stop-color="#1b1f22" stop-opacity="0"/><stop offset="1" stop-color="#1b1f22"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="560" fill="url(#sky)"/>
+    <!-- 먼 산 -->
+    <path d="M0 330 C120 270 220 300 320 280 C420 260 470 310 560 300 L560 400 L0 400 Z" fill="#3e4a3c"/>
+    <path d="M980 320 C1050 270 1120 280 1200 300 L1200 400 L980 400 Z" fill="#3a4637"/>
+    <!-- 태양광 지붕 -->
+    <path d="M-20 70 L1120 250 L1100 290 L-20 140 Z" fill="#c9d0d3" opacity=".85"/>
+    <g stroke="#8d989d" stroke-width="2" opacity=".6">
+      <line x1="80" y1="86" x2="70" y2="150"/><line x1="260" y1="114" x2="250" y2="176"/><line x1="440" y1="142" x2="430" y2="202"/>
+      <line x1="620" y1="171" x2="610" y2="228"/><line x1="800" y1="199" x2="790" y2="252"/><line x1="980" y1="228" x2="970" y2="276"/>
+    </g>
+    <path d="M-20 140 L1100 290 L1100 300 L-20 154 Z" fill="#eef1f2"/>
+    <g fill="#e9eced"><rect x="150" y="160" width="10" height="250"/><rect x="520" y="210" width="10" height="200"/><rect x="880" y="258" width="10" height="150"/></g>
+    <!-- 계단식 단 -->
+    <rect x="0" y="380" width="1200" height="40" fill="#6f777a"/>
+    <rect x="0" y="420" width="1200" height="30" fill="#7c8487"/>
+    <!-- 민트 건물 -->
+    <rect x="1010" y="300" width="200" height="120" fill="#86c9ad"/>
+    <path d="M995 300 L1200 288 L1200 300 Z" fill="#c9674a"/>
+    <rect x="1050" y="330" width="60" height="38" fill="#2b3436"/>
+    <!-- 잔디 -->
+    <rect x="0" y="450" width="1200" height="110" fill="#4a6236"/>
+    <ellipse cx="640" cy="470" rx="380" ry="120" fill="url(#ground)"/>
+    <!-- 데크 -->
+    <path d="M420 470 L860 470 L880 492 L400 492 Z" fill="#4b3a2e"/>
+    <rect x="400" y="492" width="480" height="8" fill="#33271f"/>
+    <!-- 주황 텐트 -->
+    <path d="M440 472 C470 400 520 380 560 382 L610 472 Z" fill="#d9572a"/>
+    <path d="M560 382 L610 472 L585 472 Z" fill="#a83f1c"/>
+    <!-- 불 켜진 세이지 텐트 -->
+    <path d="M560 472 C590 390 650 360 700 368 C740 375 760 420 775 472 Z" fill="url(#tentglow)"/>
+    <path d="M640 368 C625 410 622 445 628 472" stroke="#8f9960" stroke-width="2" fill="none"/>
+    <path d="M700 368 C690 410 700 445 712 472" stroke="#8f9960" stroke-width="2" fill="none"/>
+    <!-- 렌즈 플레어 -->
+    <circle cx="760" cy="205" r="150" fill="url(#flare)"/>
+    <circle cx="840" cy="330" r="60" fill="none" stroke="#ffe7c7" stroke-opacity=".18" stroke-width="10"/>
+    <circle cx="905" cy="415" r="22" fill="#d8e3ff" fill-opacity=".12"/>
+    <rect width="1200" height="560" fill="url(#fade)"/>
+  </svg>
+  <div class="txt">
+    <div class="kicker">STUDY NOTE · 유튜브 3편 요약</div>
+    <h1>백패킹 <em>입문자</em> 되는 법</h1>
+    <div class="time">
+      <div><div class="num">93분</div><div class="lbl">영상 3편 다 보면</div></div>
+      <div class="arrow">→</div>
+      <div class="after"><div class="num">5분</div><div class="lbl">이 노트 읽으면</div></div>
+    </div>
+    <div class="sub">yt-dlp로 받은 자막만 읽고 정리했습니다 · 2026.12</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<div class="videos">
+  <a class="vid v1" href="https://www.youtube.com/watch?v=ePbZWcxLEOI" target="_blank">
+    <div class="tag">V1 · 24:21</div>
+    <div class="t">첫 백패킹! 중복투자 없이 시작하기</div>
+    <div class="m">산데렐라 · 필수 vs 선택 장비, 장단점</div>
+  </a>
+  <a class="vid v2" href="https://www.youtube.com/watch?v=OTw0aNMh-uE" target="_blank">
+    <div class="tag">V2 · 31:07</div>
+    <div class="t">초보 백패커가 고려하면 좋을 준비 팁</div>
+    <div class="m">조조캠핑 · 경량 배낭 속 장비 전부, 1박 8kg</div>
+  </a>
+  <a class="vid v3" href="https://www.youtube.com/watch?v=Lnv7H2imRkQ" target="_blank">
+    <div class="tag">V3 · 37:16</div>
+    <div class="t">백패킹 입문자가 알면 좋은 가이드</div>
+    <div class="m">김혁은오늘도밖입니다. · 조비산 1박, 주의점·에티켓</div>
+  </a>
+</div>
+
+<section>
+  <h2><span class="n">1</span>세 영상이 모두 말하는 핵심 5가지</h2>
+  <div class="grid">
+    <div class="card wide">
+      <h3><span class="ico">🎒</span>① 돈은 "큰 4가지"에 — 그중 배낭이 1순위 <span class="b b1">V1</span><span class="b b2">V2</span><span class="b b3">V3</span></h3>
+      <div class="big4"><span>배낭</span><span>텐트</span><span>침낭</span><span>매트</span></div>
+      <ul>
+        <li>식기·베개·의자는 그다음. 배낭은 사계절 내내 쓰니 가장 신중하게.</li>
+        <li>"배낭은 어깨가 아니라 <b>허리로</b> 멘다." 골반에 딱 걸치는지 확인.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="ico">🌤️</span>② 처음엔 "3계절"만 생각한다 <span class="b b1">V1</span><span class="b b2">V2</span><span class="b b3">V3</span></h3>
+      <ul>
+        <li>모든 계절 다닐 줄 알고 샀다가 후회. <b>3계절 기준</b>이 중복 투자를 막음.</li>
+        <li>첫 침낭은 충전량 300~400g이 무난.</li>
+      </ul>
+      <div class="seen"><b>📺 화면으로 본 것 · V2 9:30</b>여름용 침낭 「꼴로르 다운라이너 90」 24만 원 · <b>220g</b> · <b>6~9월용</b>. 두 손에 쏙 들어가지만 4달만 쓸 수 있어 첫 침낭으론 비추천 → 가벼움보다 <b>쓸 수 있는 계절 수</b> 먼저.</div>
+    </div>
+    <div class="card">
+      <h3><span class="ico">🔥</span>③ 산에서 불은 금지 → 비화식 <span class="b b1">V1</span><span class="b b2">V2</span><span class="b b3">V3</span></h3>
+      <ul>
+        <li>산·노지에서 버너는 <b>불법</b>. 불은 캠핑장 백패킹 존에서만.</li>
+        <li>발열팩으로 데우는 비화식, 김밥·도시락. 버너는 사 놓고 1번 씀.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="ico">⚖️</span>④ 무겁게 시작하지 말 것 <span class="b b1">V1</span><span class="b b2">V2</span><span class="b b3">V3</span></h3>
+      <ul>
+        <li>큰 배낭은 또 채우게 된다. <b>가방에 짐을 맞춰라.</b></li>
+        <li>보통 10~15kg을 지고 산을 오름 → 다리에 무리.</li>
+      </ul>
+      <div class="seen"><b>📺 화면으로 본 것 · V2 2:30</b>작은 배낭 「고싸머기어 쿠모 36」 29만 5천 원 · 배낭 무게 <b>551g</b>. V1의 60L 배낭(2.2kg)의 약 4분의 1. 단, 여성은 가슴 줄이 위로 올라가는 단점.</div>
+    </div>
+    <div class="card">
+      <h3><span class="ico">🤝</span>⑤ 사기 전에 빌려서 경험 <span class="b b1">V1</span><span class="b b3">V3</span></h3>
+      <ul>
+        <li>장비 <b>대여</b> 1박 세트 5만~15만 원.</li>
+        <li>가 봐야 "이 장비는 이럴 때 필요하구나"를 안다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>영상끼리 말이 다른 부분</h2>
+  <table>
+    <tr><th style="width:11%">주제</th><th><span class="b b1">V1</span> 산데렐라</th><th><span class="b b2">V2</span> 조조캠핑</th><th><span class="b b3">V3</span> 김혁</th><th style="width:20%">내 결론</th></tr>
+    <tr><td><b>배낭 크기</b></td><td>60L. 감당할 무게 생각해 70L 대신</td><td>36L 경량. 작으니 짐이 줄었다</td><td>70L. 체격보다 <b>한 치수 크게</b> (겨울 침낭이 커서)</td><td class="me">겨울까지면 크게, 3계절이면 작게</td></tr>
+    <tr><td><b>베개</b></td><td><b>선택</b> 장비</td><td>강력 추천 (5년째 같은 것)</td><td>4만 원대 좋은 걸. 싼 건 목 아프고 바람 빠짐</td><td class="me">2:1로 "좋은 베개 하나"</td></tr>
+    <tr><td><b>매트</b></td><td>자충 매트가 가장 편안</td><td>122cm 짧은 매트도 괜찮다</td><td>결국 다들 <b>에어 매트</b>로 간다</td><td class="me">잠자리 예민하면 자충, 가볍게면 에어</td></tr>
+    <tr><td><b>등산화</b></td><td>선택이 아닌 <b>필수</b></td><td>—</td><td>30분짜리 낮은 산은 필요 없음. 500m 넘으면 필요</td><td class="me">첫 박지가 낮으면 운동화로</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">3</span>꼭 볼 장면 5개</h2>
+  <ol class="scenes">
+    <li><a href="https://www.youtube.com/watch?v=ePbZWcxLEOI&t=660s" target="_blank"><span><span class="ts">V1 11:00</span> — 매트 3종류(발포·에어·자충) 설치·부피·편안함 비교</span><span class="play">▶ 재생</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=ePbZWcxLEOI&t=1320s" target="_blank"><span><span class="ts">V1 22:00</span> — 대여로 먼저 경험 + 예산이 적으면 배낭 → 침낭 → 매트 → 텐트 순서</span><span class="play">▶ 재생</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=OTw0aNMh-uE&t=600s" target="_blank"><span><span class="ts">V2 10:00</span> — 3계절 기준으로 고르기, "무게가 가벼울수록 멀리 갈 수 있다"</span><span class="play">▶ 재생</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=Lnv7H2imRkQ&t=570s" target="_blank"><span><span class="ts">V3 9:30</span> — 야영 가능한 곳인지 확인 + 손가락 한 마디 = 해 지기까지 10분</span><span class="play">▶ 재생</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=Lnv7H2imRkQ&t=1770s" target="_blank"><span><span class="ts">V3 29:30</span> — 등산 전 입산·산방 통제 구역 꼭 확인 (봄철 산불)</span><span class="play">▶ 재생</span></a></li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">4</span>처음 가기 전 체크리스트 <small style="font-weight:400;color:var(--muted);font-size:13px">(눌러서 체크)</small></h2>
+  <div class="check">
+    <label><input type="checkbox"><span>박지가 야영 가능한 곳인지 블로그·관리 사무소에 확인 <small>V3</small></span></label>
+    <label><input type="checkbox"><span>입산·산방 통제 기간인지 확인 <small>V3</small></span></label>
+    <label><input type="checkbox"><span>텐트는 등산객이 다 내려간 뒤, <b>해 지기 20~30분 전</b>에 <small>V3</small></span></label>
+    <label><input type="checkbox"><span>저녁은 비화식 또는 도시락, 버너는 두고 가기 <small>V1 · V3</small></span></label>
+    <label><input type="checkbox"><span>물은 편의점에서 2L·1L·500ml로 바꿔 가며 내 양 재 보기 (김혁 님은 1박 1.5L) <small>V3</small></span></label>
+    <label><input type="checkbox"><span>남은 음식은 지퍼백에, 일출 명소는 <b>해 뜨기 전 철수</b>, 자리는 깨끗하게 <small>V2 · V3</small></span></label>
+    <label><input type="checkbox"><span>정상에서 땀이 식으면 체온이 뚝 → 샤워 티슈로 닦고 바로 옷 갈아입기 <small>V1</small></span></label>
+  </div>
+</section>
+
+<section class="today">
+  <h2><span class="n">5</span>내가 오늘 바로 해 볼 것</h2>
+  <p><strong>장비 대여 업체 2곳을 찾아 1박 세트(배낭·텐트·침낭·매트) 가격 비교하기</strong></p>
+  <p>V2의 필수 장비를 다 사면 약 149만 원, 대여는 5만~15만 원. 한 번 빌려 가 보고 나한테 맞는 취미인지부터 확인하겠습니다.</p>
+</section>
+
+<section style="margin-top:38px">
+  <div class="memo">
+    <b>✎ 나만의 메모</b>
+    <ul>
+      <li>세 사람의 배낭이 36L · 60L · 70L로 다 달랐다. 정답은 없고 <b>체격과 다닐 계절</b>이 기준.</li>
+      <li>유튜버는 촬영 장비 때문에 짐이 더 무겁다(V2). 영상 속 짐을 그대로 따라 살 필요는 없다.</li>
+      <li>세 영상 모두 "결국 예쁜 걸 사게 된다"며 웃었다. 장비 고르는 재미도 취미의 일부.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <details>
+    <summary>📝 쪽지시험 5문제 (눌러서 열기)</summary>
+    <ol>
+      <li>산에서 버너 대신 밥을 먹는 방법을 뭐라고 할까?</li>
+      <li>첫 장비를 고를 때 기준으로 삼으면 좋은 계절 범위는?</li>
+      <li>예산이 적을 때 V1이 추천한 투자 순서는?</li>
+      <li>해와 산 능선 사이에 손가락 한 마디가 들어가면, 해 지기까지 약 몇 분?</li>
+      <li>봄철 등산 전에 꼭 확인해야 하는 두 가지 통제 구역은?</li>
+    </ol>
+    <details class="ans">
+      <summary>정답 보기</summary>
+      1) 비화식 · 2) 날씨 좋은 3계절 · 3) 배낭 → 침낭 → 매트 → 텐트 · 4) 10분 · 5) 입산 통제, 산방 통제
+    </details>
+  </details>
+</section>
+
+<footer>영상 원본과 자막 전문은 싣지 않았습니다. 요약과 장면 링크만 담았습니다.</footer>
+</div>
+</body>
+</html>
