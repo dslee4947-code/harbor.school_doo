@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연말 백패킹 선물 최저가 탐정 — 수사 보고서</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#1e2a44; --text:#33405a; --muted:#8a94a6; --line:#eceef2; --soft:#f6f7f9;
+    --accent:#e5484d; --accent-bg:#fdecec;
+    --c1:#3e5bd6; --c2:#e5484d; --c3:#d99a1e;          /* 물건별 색: 스피커 · 텐트 · 가방 (검증 통과) */
+    --good:#1a7f4b; --good-bg:#e6f5ec; --warn:#b26a00; --warn-bg:#fff3dc; --info:#2b6cb0; --info-bg:#e8f1fb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:Pretendard,system-ui,sans-serif;color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;word-break:keep-all}
+  .wrap{max-width:1240px;margin:0 auto;padding:48px 32px 64px}
+  h1{font-size:32px;color:var(--ink);margin:0 0 6px;letter-spacing:-.03em;font-weight:800}
+  .lead{margin:0;color:#56627a;font-size:16px}
+  .dateline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0;color:var(--muted);font-size:14px}
+  .pill{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}
+  .pill.red{background:var(--accent-bg);color:var(--accent)}
+  .card{background:var(--card);border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.04);padding:24px;min-width:0}
+  .card h2{font-size:18px;color:var(--ink);margin:0;font-weight:700;letter-spacing:-.02em}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+  .chip{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:3px 10px;white-space:nowrap}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+  .s3{grid-column:span 3}.s4{grid-column:span 4}.s8{grid-column:span 8}.s12{grid-column:span 12}
+
+  /* KPI */
+  .kpi{display:flex;gap:16px;align-items:center}
+  .kpi .ic{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+  .kpi .ic svg{width:22px;height:22px}
+  .kpi .lb{font-size:13px;color:var(--muted)}
+  .kpi .v{font-size:27px;font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1.25}
+  .kpi .d{font-size:13px;color:var(--muted);margin-top:2px}
+  .down{color:var(--accent);font-weight:700}
+
+  /* 가격 막대 */
+  .group{margin-bottom:18px}
+  .gtitle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block;vertical-align:middle}
+  .bar-row{display:grid;grid-template-columns:220px 1fr 92px;align-items:center;gap:12px;height:28px;position:relative;padding:0 6px;border-radius:6px}
+  .bar-row .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-row .bar{height:12px;border-radius:0 4px 4px 0;opacity:.3}
+  .bar-row.best .bar{opacity:1}
+  .bar-row.best .nm{font-weight:700;color:var(--ink)}
+  .bar-row .val{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+  .bar-row.best .val{font-weight:800;color:var(--ink)}
+  .bar-row .tip{position:absolute;left:230px;bottom:30px;background:var(--ink);color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:5}
+  .bar-row:hover{background:var(--soft)}
+  .bar-row:hover .tip{opacity:1}
+  .axis{display:grid;grid-template-columns:220px 1fr 92px;gap:12px;padding:0 6px}
+  .axis .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:4px}
+  .best-tag{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-bg);border-radius:5px;padding:1px 6px;margin-left:6px}
+
+  /* 판결 요약 */
+  .vrow{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
+  .vrow .k{font-size:13px;color:var(--muted)}
+  .vrow .p{font-size:15px;font-weight:700;color:var(--ink)}
+  .vrow .r{text-align:right;flex:none}
+  .vrow .r b{display:block;font-size:19px;color:var(--ink);letter-spacing:-.02em;margin-top:2px}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .badge.good{background:var(--good-bg);color:var(--good)}
+  .badge.warn{background:var(--warn-bg);color:var(--warn)}
+  .note{font-size:13px;color:var(--muted);margin:4px 2px 14px}
+  .btn{display:block;text-align:center;background:var(--accent);color:#fff;font-weight:700;border-radius:12px;padding:14px;text-decoration:none;font-size:15px}
+  .btn:hover{filter:brightness(.95)}
+
+  /* 도넛 */
+  .donut-wrap{display:flex;justify-content:center;margin:4px 0 18px}
+  .donut-wrap svg{width:190px;height:190px}
+  .legend{list-style:none;margin:0;padding:0}
+  .legend li{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:7px 0}
+  .legend li span{display:flex;align-items:center;gap:10px}
+  .legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+  /* 챙길 일 */
+  .todo{display:flex;align-items:center;gap:14px;background:var(--soft);border-radius:14px;padding:13px 16px;margin-bottom:10px;font-size:15px;font-weight:600;color:var(--ink)}
+  .todo:last-child{margin-bottom:0}
+  .todo .ic{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-weight:800;font-size:14px}
+  .todo .ic.red{color:var(--accent)}.todo .ic.warn{color:var(--warn)}.todo .ic.info{color:var(--info)}
+  .todo small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+
+  /* 사건 카드 */
+  .case-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:6px}
+  .case-head .no{font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .case-head h2{font-size:22px;margin-top:4px}
+  .case-head .sub{font-size:14px;color:var(--muted);margin-top:2px}
+  .verdict-box{text-align:right;flex:none}
+  .verdict-box .badge{font-size:14px;padding:6px 14px}
+  .verdict-box .price{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.03em;margin-top:6px}
+  .verdict-box .where{font-size:13px;color:var(--muted)}
+  .clue{display:flex;gap:10px;background:var(--info-bg);color:#24446b;border-radius:12px;padding:12px 16px;font-size:14px;margin:16px 0}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  thead th{background:var(--soft);color:var(--muted);font-size:13px;font-weight:600;text-align:left;padding:11px 14px}
+  thead th:first-child{border-radius:10px 0 0 10px}thead th:last-child{border-radius:0 10px 10px 0}
+  tbody td{padding:13px 14px;border-bottom:1px solid var(--line);color:var(--ink)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.best td{font-weight:700}
+  tr.best td.price{color:var(--accent)}
+  .tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;margin-left:6px;border:1px solid var(--line);color:var(--muted);background:#fff}
+  .tag.red{border-color:#f5c2c3;color:var(--accent);background:var(--accent-bg)}
+  .pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .pc .box{background:var(--soft);border-radius:14px;padding:16px 18px}
+  .pc h3{font-size:14px;margin:0 0 6px;color:var(--ink)}
+  .pc ul{margin:0;padding-left:18px;font-size:14px}
+  .pc li{margin:3px 0}
+  .why{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+  .why p{margin:0 0 6px;font-size:14px}
+  .why .main{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:8px}
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+  .shots a{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;background:#fff}
+  .shots img{width:100%;height:130px;object-fit:cover;object-position:top;display:block}
+  .shots span{display:block;font-size:12px;padding:7px 10px;color:var(--muted)}
+  .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .photos figure{margin:0;border-radius:12px;overflow:hidden;background:var(--soft)}
+  .photos img{width:100%;height:150px;object-fit:cover;display:block}
+  .photos figcaption{font-size:12px;padding:7px 10px;color:var(--muted)}
+
+  /* 제품 사진 */
+  .gift{padding:0;overflow:hidden;display:flex;flex-direction:column}
+  .gift .ph{background:#fff;aspect-ratio:4/3;display:grid;place-items:center;border-bottom:1px solid var(--line);padding:14px}
+  .gift .ph img{width:100%;height:100%;object-fit:contain}
+  .gift .bd{padding:16px 20px 20px}
+  .gift .cat{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .gift .nm{font-size:17px;font-weight:700;color:var(--ink);margin:2px 0 8px}
+  .gift .row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+  .gift .pr{font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-.03em}
+  .gift .sub{font-size:12px;color:var(--muted)}
+  .vrow .th{width:52px;height:52px;flex:none;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#fff;padding:3px}
+  .vrow .vt{flex:1;min-width:0}
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:18px 0 4px}
+  .vs .x{font-weight:800;color:var(--muted);font-size:14px;background:var(--soft);border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+  .prod{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:16px;align-items:center;background:#fff;height:100%}
+  .prod.win{border:2px solid var(--good);box-shadow:0 6px 18px rgba(26,127,75,.10)}
+  .prod img{width:128px;height:128px;flex:none;object-fit:contain;border-radius:12px;background:#fff}
+  .prod .pn{font-size:16px;font-weight:700;color:var(--ink);margin:6px 0 2px}
+  .prod .pp{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:-.03em}
+  .prod .pm{font-size:12px;color:var(--muted)}
+  .prods3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 4px}
+  .prods3 .prod{flex-direction:column;align-items:flex-start;text-align:left}
+  .prods3 .prod img{width:100%;height:190px}
+  footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
+  footer a{color:var(--ink)}
+
+  @media (max-width:1000px){ .s3{grid-column:span 6}.s4,.s8{grid-column:span 12}.s4.gift{grid-column:span 4} .gift .pr{font-size:20px} }
+  @media (max-width:640px){
+    .wrap{padding:28px 14px 44px}
+    h1{font-size:25px}
+    .s3{grid-column:span 12}
+    .card{padding:18px}
+    .dateline{flex-direction:column;align-items:flex-start;gap:8px}
+    .bar-row{grid-template-columns:1fr auto;grid-template-areas:"nm val" "bar bar";height:auto;row-gap:4px;padding:6px}
+    .bar-row .nm{grid-area:nm}.bar-row .val{grid-area:val}.bar-row .bar{grid-area:bar}
+    .axis{grid-template-columns:0 1fr 0;gap:0}
+    .bar-row .tip{left:0}
+    .best-tag{display:none}
+    .case-head{flex-direction:column}.verdict-box{text-align:left}
+    .pc{grid-template-columns:1fr}
+    .vs{grid-template-columns:1fr}.vs .x{justify-self:center}
+    .prods3{grid-template-columns:1fr}
+    .prod img{width:96px;height:96px}.prods3 .prod img{width:100%;height:200px}
+    .s4.gift{grid-column:span 12}
+    .shots,.photos{grid-template-columns:1fr 1fr}
+    table{font-size:13px;min-width:560px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>연말 백패킹 선물 최저가 리포트</h1>
+  <p class="lead">블루투스 스피커, 텐트, 가방을 쿠팡과 11번가에서 비교하고 「지금 사라 / 기다려라」를 판결했습니다.</p>
+  <div class="dateline">
+    <span>2026-12-20 (일) 오후 기준 · 최종가 = 상품가(자동 쿠폰) + 배송비 · 카드 할인·적립 제외</span>
+    <span class="pill red">지금 사라 3건</span>
+  </div>
+
+  <div class="grid">
+    <!-- 올해의 선물 3종 -->
+    <div class="card s4 gift">
+      <div class="ph"><img src="images/product-jbl-flip7.jpg" alt="JBL 플립 7"></div>
+      <div class="bd"><div class="cat"><span class="dot" style="background:var(--c1)"></span>블루투스 스피커</div><div class="nm">JBL 플립 7</div>
+        <div class="row"><div><div class="pr">139,900원</div><div class="sub">쿠팡 · 12/22 도착</div></div><span class="badge good">✓ 지금 사라</span></div></div>
+    </div>
+    <div class="card s4 gift">
+      <div class="ph"><img src="images/product-naturehike-cloudup2.jpg" alt="네이처하이크 클라우드업 2"></div>
+      <div class="bd"><div class="cat"><span class="dot" style="background:var(--c2)"></span>백패킹 2인 텐트</div><div class="nm">네이처하이크 클라우드업 2</div>
+        <div class="row"><div><div class="pr">160,000원</div><div class="sub">쿠팡 · 12/22 도착</div></div><span class="badge good">✓ 지금 사라</span></div></div>
+    </div>
+    <div class="card s4 gift">
+      <div class="ph"><img src="images/product-fjallraven-abisko45.jpg" alt="피엘라벤 아비스코 45"></div>
+      <div class="bd"><div class="cat"><span class="dot" style="background:var(--c3)"></span>백패킹 가방</div><div class="nm">피엘라벤 아비스코 45</div>
+        <div class="row"><div><div class="pr">306,400원</div><div class="sub">쿠팡 · 12/24 도착</div></div><span class="badge good">✓ 지금 사라</span></div></div>
+    </div>
+
+    <!-- KPI -->
+    <div class="card s3 kpi">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg></div>
+      <div><div class="lb">선물 3개 합계</div><div class="v">606,300원</div><div class="d">스피커 13.9만 · 텐트 16만 · 가방 30.6만</div></div>
+    </div>
+    <div class="card s3 kpi">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg></div>
+      <div><div class="lb">비싼 후보 대신 아낀 돈</div><div class="v">773,800원</div><div class="d"><span class="down">↓</span> 마샬 8.1만 · MSR 59만 · 공식가 10.3만</div></div>
+    </div>
+    <div class="card s3 kpi">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></div>
+      <div><div class="lb">비교한 판매 상품</div><div class="v">16건</div><div class="d">쿠팡 · 11번가 + 사진 속 해외몰 가격</div></div>
+    </div>
+    <div class="card s3 kpi">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></div>
+      <div><div class="lb">모두 받는 날</div><div class="v">12/24 (목)</div><div class="d">스피커·텐트 12/22 · 가방 12/24 도착</div></div>
+    </div>
+
+    <!-- 가격 비교 차트 -->
+    <div class="card s8">
+      <div class="card-head"><h2>후보별 최종가</h2><span class="chip">진한 막대 = 물건별 최저가</span></div>
+
+      <div class="group">
+        <div class="gtitle"><span class="dot" style="background:var(--c1)"></span>블루투스 스피커</div>
+        <div class="bar-row best"><span class="nm">JBL 플립 7 · 쿠팡<span class="best-tag">최저</span></span><div class="bar" style="width:18.65%;background:var(--c1)"></div><span class="val">139,900원</span><span class="tip">JBL 플립 7 · 쿠팡 · 139,900원 · 12/22 도착</span></div>
+        <div class="bar-row"><span class="nm">JBL 플립 7 · 11번가</span><div class="bar" style="width:19.85%;background:var(--c1)"></div><span class="val">148,900원</span><span class="tip">JBL 플립 7 · 11번가 · 148,900원</span></div>
+        <div class="bar-row"><span class="nm">마샬 엠버튼 3 · 11번가(직구)</span><div class="bar" style="width:26.64%;background:var(--c1)"></div><span class="val">199,800원</span><span class="tip">마샬 엠버튼 3 · 11번가 해외 직구 · 199,800원</span></div>
+        <div class="bar-row"><span class="nm">마샬 엠버튼 3 · 쿠팡</span><div class="bar" style="width:29.48%;background:var(--c1)"></div><span class="val">221,100원</span><span class="tip">마샬 엠버튼 3 · 쿠팡 · 221,100원 · 12/22 도착</span></div>
+      </div>
+
+      <div class="group">
+        <div class="gtitle"><span class="dot" style="background:var(--c2)"></span>백패킹 2인 텐트 (클라우드업 = 네이처하이크)</div>
+        <div class="bar-row best"><span class="nm">클라우드업 2 · 쿠팡<span class="best-tag">최저</span></span><div class="bar" style="width:21.33%;background:var(--c2)"></div><span class="val">160,000원</span><span class="tip">네이처하이크 클라우드업 2 · 쿠팡 · 160,000원 · 12/22 도착</span></div>
+        <div class="bar-row"><span class="nm">클라우드업 2 프로 · 11번가</span><div class="bar" style="width:30.72%;background:var(--c2)"></div><span class="val">230,400원</span><span class="tip">클라우드업 2 프로(다른 모델) · 11번가 · 230,400원</span></div>
+        <div class="bar-row"><span class="nm">MSR 허바허바 LT 2 · 쿠팡</span><div class="bar" style="width:100%;background:var(--c2)"></div><span class="val">750,000원</span><span class="tip">MSR 허바허바 LT 2 · 쿠팡 · 750,000원 · 12/23 도착</span></div>
+        <div class="bar-row"><span class="nm">MSR 허바허바 LT 2 · 11번가</span><div class="bar" style="width:100%;background:var(--c2)"></div><span class="val">750,000원</span><span class="tip">MSR 허바허바 LT 2 · 11번가 · 750,000원 · 12/24 도착</span></div>
+      </div>
+
+      <div class="group">
+        <div class="gtitle"><span class="dot" style="background:var(--c3)"></span>백패킹 가방 (국내 몰)</div>
+        <div class="bar-row best"><span class="nm">피엘라벤 아비스코 45 · 쿠팡<span class="best-tag">최저</span></span><div class="bar" style="width:40.85%;background:var(--c3)"></div><span class="val">306,400원</span><span class="tip">피엘라벤 아비스코 45 · 쿠팡 · 306,400원 · 12/24 도착</span></div>
+        <div class="bar-row"><span class="nm">피엘라벤 아비스코 45 · 11번가</span><div class="bar" style="width:44.43%;background:var(--c3)"></div><span class="val">333,200원</span><span class="tip">피엘라벤 아비스코 45 · 11번가 · 333,200원</span></div>
+        <div class="bar-row"><span class="nm">오스프리 이더 65 · 11번가</span><div class="bar" style="width:48.49%;background:var(--c3)"></div><span class="val">363,700원</span><span class="tip">오스프리 이더 65 · 11번가 · 363,700원 (사진과 다른 색)</span></div>
+        <div class="bar-row"><span class="nm">그레고리 발토로 65 · 11번가</span><div class="bar" style="width:62.61%;background:var(--c3)"></div><span class="val">469,560원</span><span class="tip">그레고리 발토로 65 · 11번가 · 469,560원 (구형)</span></div>
+        <div class="bar-row"><span class="nm">그레고리 발토로 65 · 쿠팡</span><div class="bar" style="width:88.64%;background:var(--c3)"></div><span class="val">664,800원</span><span class="tip">그레고리 발토로 65 · 쿠팡 · 664,800원 (신형)</span></div>
+      </div>
+
+      <div class="axis"><span></span><div class="ticks"><span>0</span><span>25만</span><span>50만</span><span>75만</span></div><span></span></div>
+    </div>
+
+    <!-- 판결 요약 -->
+    <div class="card s4">
+      <div class="card-head"><h2>오늘의 판결</h2><span class="chip">물건 3개</span></div>
+      <div class="vrow"><img class="th" src="images/product-jbl-flip7.jpg" alt=""><div class="vt"><div class="k">블루투스 스피커</div><div class="p">JBL 플립 7</div></div><div class="r"><span class="badge good">✓ 지금 사라</span><b>139,900원</b></div></div>
+      <div class="vrow"><img class="th" src="images/product-naturehike-cloudup2.jpg" alt=""><div class="vt"><div class="k">백패킹 2인 텐트</div><div class="p">네이처하이크 클라우드업 2</div></div><div class="r"><span class="badge good">✓ 지금 사라</span><b>160,000원</b></div></div>
+      <div class="vrow"><img class="th" src="images/product-fjallraven-abisko45.jpg" alt=""><div class="vt"><div class="k">백패킹 가방</div><div class="p">피엘라벤 아비스코 45</div></div><div class="r"><span class="badge good">✓ 지금 사라</span><b>306,400원</b></div></div>
+      <div class="vrow"><img class="th" src="images/product-msr-hubbahubba-lt2.jpg" alt=""><div class="vt"><div class="k">텐트 고급형 · 가방 2순위</div><div class="p">MSR 허바허바 · 오스프리 이더</div></div><div class="r"><span class="badge warn">⏸ 기다려라</span></div></div>
+      <p class="note">세 물건 모두 쿠팡이 최저가였습니다.</p>
+      <a class="btn" href="탐정수첩.md">탐정수첩 전체 기록 보기</a>
+    </div>
+
+    <!-- 예산 도넛 -->
+    <div class="card s4">
+      <div class="card-head"><h2>선물 예산 구성</h2><span class="chip">합계 606,300원</span></div>
+      <div class="donut-wrap">
+        <svg viewBox="0 0 200 200" role="img" aria-label="스피커 23%, 텐트 26%, 가방 51%">
+          <g transform="rotate(-90 100 100)" fill="none" stroke-width="26">
+            <circle cx="100" cy="100" r="70" stroke="#3e5bd6" stroke-dasharray="99.5 340.3" stroke-dashoffset="0"><title>스피커 139,900원 · 23%</title></circle>
+            <circle cx="100" cy="100" r="70" stroke="#e5484d" stroke-dasharray="114.1 325.7" stroke-dashoffset="-101.5"><title>텐트 160,000원 · 26%</title></circle>
+            <circle cx="100" cy="100" r="70" stroke="#d99a1e" stroke-dasharray="220.2 219.6" stroke-dashoffset="-217.6"><title>가방 306,400원 · 51%</title></circle>
+          </g>
+          <text x="100" y="100" text-anchor="middle" font-size="30" font-weight="800" fill="#1e2a44" font-family="Pretendard,sans-serif">60.6만</text>
+          <text x="100" y="121" text-anchor="middle" font-size="11" fill="#8a94a6" font-family="Pretendard,sans-serif">선물 3개 합계</text>
+        </svg>
+      </div>
+      <ul class="legend">
+        <li><span><i class="dot" style="background:var(--c1)"></i>블루투스 스피커</span><b>139,900원 · 23%</b></li>
+        <li><span><i class="dot" style="background:var(--c2)"></i>백패킹 텐트</span><b>160,000원 · 26%</b></li>
+        <li><span><i class="dot" style="background:var(--c3)"></i>백패킹 가방</span><b>306,400원 · 51%</b></li>
+      </ul>
+    </div>
+
+    <!-- 챙길 일 -->
+    <div class="card s8">
+      <div class="card-head"><h2>사기 전에 챙길 일</h2><span class="chip">중요한 순</span></div>
+      <div class="todo"><span class="ic red">!</span><div>마샬 11번가 최저가(199,800원)는 해외 직구<small>쿠팡 1점 후기에 KC 인증·보증카드 없는 제품이 왔다는 글이 있음. 국내 A/S 되는지 확인</small></div></div>
+      <div class="todo"><span class="ic red">!</span><div>네이처하이크 쿠팡 판매자 평가 69%<small>받으면 바로 펼쳐서 폴대·구성품과 상품명의 「클라우드업2 210T」 확인</small></div></div>
+      <div class="todo"><span class="ic warn">!</span><div>11번가 「JBL 호환 플립 7」(84,060원)은 다른 회사 제품<small>이름만 비슷함. 정품 판매처만 비교했음</small></div></div>
+      <div class="todo"><span class="ic warn">!</span><div>피엘라벤 국내 상품 리뷰 0건<small>받으면 정품 태그와 품번 23200240(M/L) 확인</small></div></div>
+      <div class="todo"><span class="ic info">i</span><div>MSR 허바허바 LT 2는 두 쇼핑몰 모두 정가 750,000원<small>할인이 전혀 없음. 시즌 세일까지 기다리기</small></div></div>
+    </div>
+
+    <!-- 사건 1 -->
+    <div class="card s12">
+      <div class="case-head">
+        <div><div class="no"><span class="dot" style="background:var(--c1)"></span>사건 1 · 블루투스 스피커</div><h2>마샬 엠버튼 3 vs JBL 플립 7</h2><div class="sub">백패킹에서 쓸 휴대용 스피커 · 크기와 가격대가 비슷한 두 모델</div></div>
+        <div class="verdict-box"><span class="badge good">✓ 지금 사라</span><div class="price">139,900원</div><div class="where">JBL 플립 7 · 쿠팡 · 12/22(화) 도착</div></div>
+      </div>
+      <div class="vs"><div class="prod win"><img src="images/product-jbl-flip7.jpg" alt="JBL 플립 7"><div><span class="badge good">✓ 지금 사라</span><div class="pn">JBL 플립 7</div><div class="pp">139,900원</div><div class="pm">쿠팡 최저 · IP68 방수 · 리뷰 1,158</div></div></div><span class="x">VS</span><div class="prod"><img src="images/product-marshall-emberton3.jpg" alt="마샬 엠버튼 3"><div><span class="badge" style="background:var(--soft);color:var(--muted)">비교 후보</span><div class="pn">마샬 엠버튼 3</div><div class="pp">221,100원</div><div class="pm">쿠팡 최저 · IP67 방수 · 리뷰 220</div></div></div></div>
+      <div class="clue">🔍 <span>11번가 검색 결과에 <b>「JBL 호환 플립 7」</b>이 섞여 있어 뺐습니다. 11번가 마샬 최저가는 <b>해외 직구</b>입니다.</span></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>스피커</th><th>쇼핑몰 · 판매자</th><th class="num">최종가</th><th>도착</th><th class="num">별점</th><th class="num">리뷰</th></tr></thead>
+        <tbody>
+          <tr class="best"><td>JBL 플립 7<span class="tag red">최저가</span></td><td>쿠팡 · 케이원에이브이</td><td class="num price">139,900원</td><td>12/22(화)</td><td class="num">4.8</td><td class="num">1,158</td></tr>
+          <tr><td>JBL 플립 7</td><td>11번가 · 삼성스토어YK</td><td class="num">148,900원</td><td>—</td><td class="num">4.9<span class="tag">판매자</span></td><td class="num">103</td></tr>
+          <tr><td>마샬 엠버튼 3</td><td>쿠팡 · 건진유통<span class="tag">4% 할인</span></td><td class="num">221,100원</td><td>12/22(화)</td><td class="num">4.8</td><td class="num">220</td></tr>
+          <tr><td>마샬 엠버튼 3</td><td>11번가 · 대대한쇼핑<span class="tag red">해외 직구</span></td><td class="num">199,800원</td><td>—</td><td class="num">5.0<span class="tag">판매자</span></td><td class="num">1</td></tr>
+        </tbody>
+      </table></div>
+      <div class="pc">
+        <div class="box"><h3>JBL 플립 7 리뷰</h3><ul>
+          <li>👍 작은데도 소리가 풍부하고 저음이 묵직함</li>
+          <li>👍 IP68 방수·방진이라 계곡·비에도 안심</li>
+          <li>👍 들고 다니기 편하고 연결이 안정적</li>
+          <li>👎 가성비 만족이 54%로 다른 항목보다 낮음</li>
+          <li>👎 저음이 강해 잔잔한 음악엔 둔탁하다는 의견</li>
+          <li>👎 1점 후기에 연결 불안정·짧은 사용 시간</li></ul></div>
+        <div class="box"><h3>마샬 엠버튼 3 리뷰</h3><ul>
+          <li>👍 디자인 만족 95%, 어디 둬도 예쁨</li>
+          <li>👍 크기에 비해 꽉 찬 빈티지 음색</li>
+          <li>👍 빠르고 안정적인 연결, IP67 방수</li>
+          <li>👎 작은 크기라 저음에 한계, 붕붕거림</li>
+          <li>👎 KC 인증·보증카드 없는 제품이 왔다는 1점 후기</li>
+          <li>👎 「생각보다 작다」, 「성능에 비해 비싸다」</li></ul></div>
+      </div>
+      <div class="why">
+        <p class="main">마샬보다 81,200원 싸고, 백패킹에 더 튼튼합니다.</p>
+        <p>· 정가 179,000원보다 21% 싸고, 리뷰도 1,158건으로 가장 많습니다.</p>
+        <p>· 마샬은 디자인과 음색이 강점이라 텐트 안 감성용으로 좋습니다. 산다면 국내 정식 A/S가 되는 판매처를 고르세요.</p>
+        <p>· 밝은 색 패브릭은 흙에 잘 더러워집니다. 어두운 색을 추천합니다.</p>
+      </div>
+      <div class="shots">
+        <a href="screenshots/coupang-jbl-flip7.jpg"><img src="screenshots/coupang-jbl-flip7.jpg" alt="쿠팡 JBL 플립 7"><span>쿠팡 · JBL 139,900원</span></a>
+        <a href="screenshots/11st-jbl-flip7.jpg"><img src="screenshots/11st-jbl-flip7.jpg" alt="11번가 JBL 플립 7"><span>11번가 · JBL 148,900원</span></a>
+        <a href="screenshots/coupang-marshall-emberton3.jpg"><img src="screenshots/coupang-marshall-emberton3.jpg" alt="쿠팡 마샬 엠버튼 3"><span>쿠팡 · 마샬 221,100원</span></a>
+      </div>
+    </div>
+
+    <!-- 사건 2 -->
+    <div class="card s12">
+      <div class="case-head">
+        <div><div class="no"><span class="dot" style="background:var(--c2)"></span>사건 2 · 백패킹 텐트</div><h2>MSR 허바허바 LT 2 vs 네이처하이크 클라우드업 2</h2><div class="sub">고급형과 가성비형 2인용 텐트</div></div>
+        <div class="verdict-box"><span class="badge good">✓ 지금 사라</span><div class="price">160,000원</div><div class="where">네이처하이크 클라우드업 2 · 쿠팡 · 12/22(화) 도착</div></div>
+      </div>
+      <div class="vs"><div class="prod win"><img src="images/product-naturehike-cloudup2.jpg" alt="네이처하이크 클라우드업 2"><div><span class="badge good">✓ 지금 사라</span><div class="pn">네이처하이크 클라우드업 2</div><div class="pp">160,000원</div><div class="pm">쿠팡 최저 · 사진은 11번가 판매 이미지(색상 다름)</div></div></div><span class="x">VS</span><div class="prod"><img src="images/product-msr-hubbahubba-lt2.jpg" alt="MSR 허바허바 LT 2"><div><span class="badge warn">⏸ 기다려라</span><div class="pn">MSR 허바허바 LT 2</div><div class="pp">750,000원</div><div class="pm">쿠팡·11번가 모두 정가 · 할인 없음</div></div></div></div>
+      <div class="clue">🔍 <span>「클라우드업」은 베이스·프로·UL처럼 <b>비슷한 이름의 모델이 많아</b> 가격이 88,900원~407,400원으로 벌어집니다. 11번가에서 「허바허바」를 검색하면 같은 이름의 옷 가게 잠옷이 먼저 나옵니다.</span></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>텐트</th><th>쇼핑몰 · 판매자</th><th class="num">최종가</th><th>도착</th><th class="num">별점</th><th class="num">리뷰</th></tr></thead>
+        <tbody>
+          <tr class="best"><td>네이처하이크 클라우드업 2<span class="tag red">최저가</span></td><td>쿠팡 · 디엠일렉</td><td class="num price">160,000원</td><td>12/22(화)</td><td class="num">4.5</td><td class="num">11</td></tr>
+          <tr><td>클라우드업 2 프로</td><td>11번가 · 스토어에프<span class="tag">다른 모델 · 해외</span></td><td class="num">230,400원</td><td>—</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td>MSR 허바허바 LT 2<span class="tag">기다려라</span></td><td>쿠팡 · 호상사</td><td class="num">750,000원</td><td>12/23(수)</td><td class="num">—</td><td class="num">0</td></tr>
+          <tr><td>MSR 허바허바 LT 2<span class="tag">기다려라</span></td><td>11번가 · 신세계몰</td><td class="num">750,000원</td><td>12/24(목)</td><td class="num">—</td><td class="num">0</td></tr>
+        </tbody>
+      </table></div>
+      <div class="pc">
+        <div class="box"><h3>👍 확인한 좋은 점</h3><ul>
+          <li>네이처하이크: 「실내가 생각보다 크다」, 「이 가격에 이 품질이면 박수」</li>
+          <li>네이처하이크: MSR의 약 5분의 1 가격, 12/22 도착</li>
+          <li>MSR: 두 쇼핑몰 모두 국내 정식 판매처, 크리스마스 전 도착</li></ul></div>
+        <div class="box"><h3>👎 확인한 아쉬운 점</h3><ul>
+          <li>네이처하이크: 오렌지 색 발색이 기대만큼 예쁘지 않다는 후기</li>
+          <li>네이처하이크 쿠팡 판매자 평가가 69%로 낮음</li>
+          <li>MSR: 할인이 전혀 없고 리뷰도 0건</li></ul></div>
+      </div>
+      <div class="why">
+        <p class="main">MSR보다 590,000원 쌉니다. 백패킹 입문 선물로는 가성비형이 맞습니다.</p>
+        <p>· 아낀 돈으로 스피커와 가방까지 살 수 있습니다.</p>
+        <p>· MSR 허바허바 LT 2는 <b>기다려라</b>: 두 쇼핑몰 모두 할인 없는 750,000원입니다. 시즌 세일을 노리세요.</p>
+      </div>
+      <div class="shots">
+        <a href="screenshots/coupang-naturehike-cloudup2.jpg"><img src="screenshots/coupang-naturehike-cloudup2.jpg" alt="쿠팡 네이처하이크"><span>쿠팡 · 네이처하이크 160,000원</span></a>
+        <a href="screenshots/coupang-msr-hubbahubba-lt2.jpg"><img src="screenshots/coupang-msr-hubbahubba-lt2.jpg" alt="쿠팡 MSR"><span>쿠팡 · MSR 750,000원</span></a>
+        <a href="screenshots/11st-msr-hubbahubba-lt2.jpg"><img src="screenshots/11st-msr-hubbahubba-lt2.jpg" alt="11번가 MSR"><span>11번가 · MSR 750,000원</span></a>
+      </div>
+    </div>
+
+    <!-- 사건 3 -->
+    <div class="card s12">
+      <div class="case-head">
+        <div><div class="no"><span class="dot" style="background:var(--c3)"></span>사건 3 · 백패킹 가방</div><h2>사진 속 가방 3개</h2><div class="sub">의뢰인이 보낸 쇼핑몰 사진 3장(<a href="images/bag-photo-1-fjallraven.webp">피엘라벤</a> · <a href="images/bag-photo-2-osprey.webp">오스프리</a> · <a href="images/bag-photo-3-gregory.webp">그레고리</a>)에서 브랜드·모델명·품번을 읽어 검색</div></div>
+        <div class="verdict-box"><span class="badge good">✓ 지금 사라</span><div class="price">306,400원</div><div class="where">피엘라벤 아비스코 45 · 쿠팡 · 12/24(목) 도착</div></div>
+      </div>
+      <div class="prods3"><div class="prod win"><img src="images/product-fjallraven-abisko45.jpg" alt="피엘라벤 아비스코 프리루프트 45"><div><span class="badge good">✓ 지금 사라</span><div class="pn">피엘라벤 아비스코 프리루프트 45</div><div class="pp">306,400원</div><div class="pm">쿠팡 · 사진 속 공식몰 409,000원 · 12/24 도착</div></div></div><div class="prod"><img src="images/product-gregory-baltoro65.jpg" alt="그레고리 발토로 65"><div><span class="badge" style="background:var(--soft);color:var(--muted)">비교 후보</span><div class="pn">그레고리 발토로 65</div><div class="pp">469,560원</div><div class="pm">11번가(구형) · 사진 속 해외몰 370,814원 · 2박 이상 차선</div></div></div><div class="prod"><img src="images/product-osprey-aether65.jpg" alt="오스프리 이더 65"><div><span class="badge warn">⏸ 기다려라</span><div class="pn">오스프리 이더 65</div><div class="pp">363,700원</div><div class="pm">11번가(다른 색) · 사진 속 해외몰 430,465원</div></div></div></div>
+      <div class="clue">🔍 <span>사진 속 오스프리·그레고리 가격은 <b>해외 쇼핑몰</b> 가격입니다. 150달러가 넘으면 관세와 부가세로 약 19%가 더 붙고, 도착도 12/28까지 늦어질 수 있습니다(추정).</span></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>가방</th><th>쇼핑몰 · 옵션</th><th class="num">최종가</th><th>도착</th><th class="num">상품 리뷰</th></tr></thead>
+        <tbody>
+          <tr class="best"><td>피엘라벤 45 M/L<span class="tag red">최저가</span></td><td>쿠팡 · 네이비, 품번 일치</td><td class="num price">306,400원</td><td>12/24(목)</td><td class="num">0</td></tr>
+          <tr><td>피엘라벤 45 M/L</td><td>11번가 · 같은 판매자</td><td class="num">333,200원</td><td>12/24(목)</td><td class="num">0</td></tr>
+          <tr><td>오스프리 이더 65</td><td>11번가 · Deep Acorn Red<span class="tag">사진과 색 다름</span></td><td class="num">363,700원</td><td>12/26(토)</td><td class="num">0</td></tr>
+          <tr><td>오스프리 이더 65</td><td>11번가 · 블랙 (쿠팡엔 없음)</td><td class="num">452,530원</td><td>—</td><td class="num">—</td></tr>
+          <tr><td>오스프리 이더 65</td><td>트렉인 · 블랙<span class="tag">관세 추정 포함</span></td><td class="num">약 511,000원</td><td>12/22~28</td><td class="num">6</td></tr>
+          <tr><td>그레고리 발토로 65</td><td>11번가 · 네이비 M<span class="tag">구형</span></td><td class="num">469,560원</td><td>12/24(목)</td><td class="num">0</td></tr>
+          <tr><td>그레고리 발토로 65</td><td>트렉인 · Shadow Pine Black<span class="tag">관세 추정 포함</span></td><td class="num">약 440,000원</td><td>12/22~28</td><td class="num">1</td></tr>
+          <tr><td>그레고리 발토로 65</td><td>쿠팡 · 신형 Shadow Pine Black</td><td class="num">664,800원</td><td>12/24(목)</td><td class="num">0</td></tr>
+        </tbody>
+      </table></div>
+      <div class="pc">
+        <div class="box"><h3>👍 확인한 좋은 점</h3><ul>
+          <li>피엘라벤은 품번까지 같은 상품이 공식가보다 25% 쌈</li>
+          <li>국내 판매처는 크리스마스 전(12/24) 도착</li>
+          <li>국내 구매는 관세가 없고 반품이 쉬움</li></ul></div>
+        <div class="box"><h3>👎 확인한 아쉬운 점</h3><ul>
+          <li>국내 몰 상품 리뷰가 모두 0건이라 실사용 평은 확인하지 못함</li>
+          <li>오스프리 이더 65는 쿠팡에 없고, 11번가 최저가는 색이 다름</li>
+          <li>해외 구매는 관세가 붙고 크리스마스를 넘길 수 있음</li></ul></div>
+      </div>
+      <div class="why">
+        <p class="main">사진 속 공식몰 가격보다 102,600원 쌉니다. 품번 23200240(M/L)이 사진과 같습니다.</p>
+        <p>· 45L는 1박용 크기입니다. 2박 이상이면 그레고리 발토로 65(11번가 469,560원)가 차선입니다.</p>
+        <p>· 오스프리 이더 65는 <b>기다려라</b>: 사진과 같은 블랙은 국내 45만 원대이고, 해외 구매는 관세가 붙습니다.</p>
+      </div>
+      <div class="shots">
+        <a href="screenshots/coupang-fjallraven-abisko45.jpg"><img src="screenshots/coupang-fjallraven-abisko45.jpg" alt="쿠팡 피엘라벤"><span>쿠팡 · 피엘라벤 306,400원</span></a>
+        <a href="screenshots/11st-osprey-aether65.jpg"><img src="screenshots/11st-osprey-aether65.jpg" alt="11번가 오스프리"><span>11번가 · 오스프리 363,700원</span></a>
+        <a href="screenshots/11st-gregory-baltoro65.jpg"><img src="screenshots/11st-gregory-baltoro65.jpg" alt="11번가 그레고리"><span>11번가 · 그레고리 469,560원</span></a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    가격은 수시로 바뀝니다. 네이버쇼핑은 자동 접속이 막혀서 11번가로 대신 비교했습니다. 장바구니·로그인·결제는 하지 않았습니다.<br>
+    자세한 기록: <a href="탐정수첩.md">탐정수첩.md</a>
+  </footer>
+</div>
+</body>
+</html>
