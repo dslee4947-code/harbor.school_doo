@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두두 조간 — 2026년 12월 20일 제1호</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111;
+    --ink-2: #444;
+    --ink-3: #8a8a8a;
+    --line: #d9d9d9;
+    --brand: #0b4ea2;      /* 두두 조간 대표색 */
+    --up: #d6322b;         /* 상승 = 빨강 */
+    --down: #1f6fd1;       /* 하락 = 파랑 */
+    --bg: #eceef1;
+    --sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --serif: "Noto Serif KR", serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--brand); }
+
+  .sheet {
+    max-width: 1140px;
+    margin: 32px auto;
+    padding: 28px 40px 32px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 12px 32px rgba(0,0,0,.08);
+  }
+
+  /* ── 제호 ── */
+  .topline {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px;
+    font-size: 12.5px; color: var(--ink-2); font-weight: 500;
+    padding-bottom: 10px;
+  }
+  .topline b { color: var(--ink); font-weight: 700; }
+  .masthead {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+    padding: 6px 0 14px;
+    border-bottom: 3px solid var(--ink);
+  }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .logo .mark {
+    width: 64px; height: 64px; background: var(--brand); color: #fff;
+    display: grid; place-items: center;
+    font-weight: 900; font-size: 30px; letter-spacing: -.04em; border-radius: 4px;
+  }
+  .logo h1 { margin: 0; font-weight: 900; font-size: 72px; line-height: 1; letter-spacing: -.06em; }
+  .logo .en { display: block; font-size: 12px; font-weight: 700; letter-spacing: .32em; color: var(--brand); margin-top: 6px; }
+  .index { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .index span {
+    font-size: 13px; font-weight: 600; color: var(--ink-2);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px;
+  }
+  .index span.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+  /* ── 날씨·시세 띠 ── */
+  .databar {
+    display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr;
+    border-bottom: 1px solid var(--line);
+  }
+  .cell { padding: 14px 16px; border-right: 1px solid var(--line); }
+  .cell:last-child { border-right: 0; }
+  .cell .k { font-size: 12.5px; font-weight: 700; color: var(--ink-2); display: flex; justify-content: space-between; }
+  .cell .k small { font-weight: 500; color: var(--ink-3); }
+  .cell .v { font-size: 28px; font-weight: 800; letter-spacing: -.03em; margin-top: 4px; }
+  .cell .v small { font-size: 15px; font-weight: 600; margin-left: 2px; }
+  .cell .d { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .wx { display: flex; gap: 14px; align-items: center; }
+  .wx .icon { font-size: 38px; line-height: 1; }
+  .wx .days { font-size: 13px; color: var(--ink-2); line-height: 1.6; margin-top: 2px; }
+  .lo { color: var(--down); font-weight: 700; }
+  .hi { color: var(--up); font-weight: 700; }
+
+  /* ── 지면 ── */
+  .front { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 0 32px; margin-top: 22px; }
+  .lead { border-right: 1px solid var(--line); padding-right: 32px; }
+  .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--brand); }
+  .kicker::before { content: ""; width: 4px; height: 15px; background: var(--brand); }
+  .lead h2 {
+    margin: 10px 0 12px;
+    font-size: 54px; font-weight: 900; line-height: 1.15; letter-spacing: -.045em;
+    word-break: keep-all;
+  }
+  .lead .deck {
+    margin: 0 0 18px; font-size: 20px; font-weight: 600; line-height: 1.5; color: var(--ink-2);
+    letter-spacing: -.02em; word-break: keep-all;
+  }
+  .lead .deck em { font-style: normal; color: var(--down); font-weight: 800; }
+
+  .photo { margin: 0 0 18px; }
+  .photo .frame { position: relative; overflow: hidden; border-radius: 2px; }
+  .photo img { display: block; width: 100%; height: auto; }
+  .photo .tag {
+    position: absolute; left: 0; top: 0;
+    background: var(--brand); color: #fff; font-size: 13px; font-weight: 800; padding: 6px 12px;
+  }
+  .sign {
+    position: absolute; left: 32.3%; top: 74.6%; width: 5.4%;
+    text-align: center; white-space: nowrap; letter-spacing: -.05em;
+    font: 800 clamp(6px, 0.85vw, 10px)/1 var(--sans); color: var(--up);
+    transform: rotate(-2deg);
+  }
+  .bubble {
+    position: absolute; right: 3%; top: 5%;
+    background: #fff; border: 2px solid var(--ink); border-radius: 16px;
+    padding: 7px 13px; font: 800 clamp(11px, 1.5vw, 17px)/1.35 var(--sans); letter-spacing: -.02em;
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 22px; bottom: -14px;
+    border: 7px solid transparent; border-top: 8px solid var(--ink);
+  }
+  .photo figcaption { margin-top: 8px; font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+  .photo figcaption b { color: var(--ink); }
+
+  .body { columns: 2; column-gap: 28px; column-rule: 1px solid var(--line); }
+  .body p {
+    margin: 0 0 12px; font-family: var(--serif); font-size: 15.5px; line-height: 1.8;
+    word-break: keep-all; text-align: justify;
+  }
+  .byline { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 10px; }
+  .src { font-family: var(--sans) !important; font-size: 12.5px !important; color: var(--ink-3); }
+  .src a { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* 오른쪽 단 */
+  .side article { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .side .sec { font-size: 13px; font-weight: 800; color: var(--brand); }
+  .side h3 { margin: 6px 0 8px; font-size: 24px; font-weight: 800; line-height: 1.3; letter-spacing: -.035em; word-break: keep-all; }
+  .side p { margin: 0 0 8px; font-family: var(--serif); font-size: 14.5px; line-height: 1.75; color: #222; word-break: keep-all; }
+
+  .ad {
+    border: 1px solid var(--ink); padding: 18px 16px 16px; position: relative;
+    background: linear-gradient(135deg, #fff7d6, #ffe7a8);
+  }
+  .ad .ad-tag { position: absolute; right: 8px; top: 6px; font-size: 10.5px; color: var(--ink-3); font-weight: 600; }
+  .ad .ad-title { font-size: 14px; font-weight: 800; color: #8a5a00; }
+  .ad strong { display: block; font-size: 36px; font-weight: 900; letter-spacing: -.05em; line-height: 1.1; margin: 4px 0 8px; }
+  .ad strong span { color: var(--up); }
+  .ad p { margin: 0; font-size: 14px; line-height: 1.55; font-weight: 500; }
+  .ad .coupon {
+    display: inline-block; margin-top: 12px; background: var(--ink); color: #fff;
+    font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 3px;
+  }
+  .ad .tiny { margin-top: 8px; font-size: 11.5px; color: #6b5a33; }
+
+  /* 나의 관심사 */
+  .interest { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--ink); }
+  .interest-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .badge-cam { background: var(--ink); color: #fff; font-size: 13px; font-weight: 800; padding: 6px 10px; border-radius: 3px; transform: translateY(-4px); }
+  .interest-head h2 { margin: 0; font-size: 30px; font-weight: 900; letter-spacing: -.04em; }
+  .interest-time { margin-left: auto; font-size: 12.5px; color: var(--ink-3); }
+  .interest-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 0 32px; }
+  .interest .sec { font-size: 13px; font-weight: 800; color: var(--brand); }
+  .interest h3 { margin: 6px 0 10px; font-size: 24px; font-weight: 800; line-height: 1.32; letter-spacing: -.035em; word-break: keep-all; }
+  .interest p { margin: 0 0 12px; font-family: var(--serif); font-size: 15px; line-height: 1.75; word-break: keep-all; }
+  .gear { padding-right: 32px; border-right: 1px solid var(--line); }
+  .spec { display: grid; grid-template-columns: repeat(4, 1fr); margin: 4px 0 12px; border: 1px solid var(--line); }
+  .spec div { padding: 10px 12px; border-right: 1px solid var(--line); }
+  .spec div:last-child { border-right: 0; }
+  .spec dt { font-size: 12px; color: var(--ink-3); font-weight: 600; }
+  .spec dd { margin: 2px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+  .price { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 14px; margin-bottom: 10px; }
+  .price b { font-size: 17px; font-weight: 800; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .tips ol { list-style: none; counter-reset: t; margin: 0 0 12px; padding: 0; }
+  .tips li { counter-increment: t; display: grid; grid-template-columns: 30px 1fr; gap: 2px 10px; padding: 9px 0; border-bottom: 1px dotted var(--line); }
+  .tips li::before {
+    content: counter(t); grid-row: span 2;
+    width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 14px;
+  }
+  .tips li b { font-size: 16px; font-weight: 800; }
+  .tips li span { font-family: var(--serif); font-size: 14px; line-height: 1.6; color: #333; }
+  .event { background: #f3f6fb; border-left: 3px solid var(--brand); padding: 9px 12px; font-size: 13.5px; font-weight: 600; }
+
+  /* 하단 */
+  .bottom {
+    display: grid; grid-template-columns: 1fr 1.4fr; gap: 24px; align-items: center;
+    margin-top: 24px; padding-top: 16px; border-top: 3px solid var(--ink);
+  }
+  .fortune { display: flex; align-items: center; gap: 14px; }
+  .fortune .badge { flex: none; background: var(--brand); color: #fff; font-size: 13px; font-weight: 800; padding: 6px 10px; border-radius: 3px; }
+  .fortune p { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.02em; word-break: keep-all; }
+  .colophon { font-size: 12px; color: var(--ink-3); line-height: 1.65; }
+  .colophon a { text-decoration: underline; }
+
+  @media (max-width: 900px) {
+    .sheet { margin: 0; padding: 18px 16px 24px; box-shadow: none; }
+    .masthead { flex-direction: column; align-items: flex-start; }
+    .index { justify-content: flex-start; }
+    .logo h1 { font-size: 52px; }
+    .logo .mark { width: 50px; height: 50px; font-size: 24px; }
+    .databar { grid-template-columns: 1fr 1fr; }
+    .cell:nth-child(2) { border-right: 0; }
+    .cell:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .front { grid-template-columns: 1fr; }
+    .lead { border-right: 0; padding-right: 0; padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+    .lead h2 { font-size: 36px; }
+    .lead .deck { font-size: 17px; }
+    .body { columns: 1; }
+    .interest-grid { grid-template-columns: 1fr; }
+    .gear { padding-right: 0; border-right: 0; padding-bottom: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .spec { grid-template-columns: repeat(2, 1fr); }
+    .spec div:nth-child(2) { border-right: 0; }
+    .spec div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .interest-time { margin-left: 0; width: 100%; }
+    .bottom { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .wx .icon { display: none; }
+    .cell .v { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="topline">
+    <span><b>2026년 12월 20일 일요일</b> · 제1호</span>
+    <span>발행·편집인 두두 · 취재 AI 기자 Claude</span>
+  </div>
+
+  <header class="masthead">
+    <div class="logo">
+      <div class="mark">두</div>
+      <div>
+        <h1>두두조간</h1>
+        <span class="en">THE DUDU MORNING</span>
+      </div>
+    </div>
+    <nav class="index" aria-label="오늘의 지면">
+      <span class="on">종합 1면</span><span>부동산</span><span>경제</span><span>날씨</span><span>사진</span>
+    </nav>
+  </header>
+
+  <!-- 날씨·시세 띠 -->
+  <section class="databar" aria-label="날씨와 시세">
+    <a class="cell" href="https://search.naver.com/search.naver?query=%EC%8B%A0%EC%82%AC%EB%8F%99%20%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">
+      <div class="k">강남구 신사동 날씨 <small>14:27</small></div>
+      <div class="wx">
+        <div class="icon">☀️</div>
+        <div>
+          <div class="v">2.1°<small>맑음</small></div>
+          <div class="days">오늘 <span class="lo">-6°</span>/<span class="hi">3°</span> · 내일 <span class="lo">-4°</span>/<span class="hi">2°</span></div>
+        </div>
+      </div>
+    </a>
+    <a class="cell" href="https://finance.naver.com/item/main.naver?code=005930" target="_blank" rel="noopener">
+      <div class="k">삼성전자 <small>12.18 마감</small></div>
+      <div class="v">177,800<small>원</small></div>
+      <div class="d down">▼ 1,200 (-0.67%)</div>
+    </a>
+    <a class="cell" href="https://m.stock.naver.com/worldstock/stock/NVDA.O/total" target="_blank" rel="noopener">
+      <div class="k">엔비디아 <small>美 12.18 마감</small></div>
+      <div class="v">141.22<small>달러</small></div>
+      <div class="d up">▲ 3.45 (+2.50%)</div>
+    </a>
+    <a class="cell" href="https://search.naver.com/search.naver?query=%EB%B9%84%ED%8A%B8%EC%BD%94%EC%9D%B8%20%EC%8B%9C%EC%84%B8" target="_blank" rel="noopener">
+      <div class="k">비트코인 <small>업비트 14:28</small></div>
+      <div class="v">6,285<small>만원</small></div>
+      <div class="d down">▼ 105만 (-1.64%)</div>
+    </a>
+  </section>
+
+  <main class="front">
+    <!-- 머리기사 -->
+    <section class="lead">
+      <span class="kicker">부동산</span>
+      <h2><a href="https://search.naver.com/search.naver?where=news&amp;query=%EC%84%9C%EC%9A%B8%20%EC%95%84%ED%8C%8C%ED%8A%B8%EA%B0%92%2097%EC%A3%BC%20%EB%A7%8C%EC%97%90%20%ED%95%98%EB%9D%BD" target="_blank" rel="noopener">서울 아파트값,<br>97주 만에 멈춰 섰다</a></h2>
+      <p class="deck">KB통계 12월 둘째 주 서울 <em>-0.02%</em>… 2년 가까이 이어진 상승 행진 끝, 전국은 +0.01%</p>
+
+      <figure class="photo">
+        <div class="frame">
+          <img src="만평.png" alt="97층 표시등이 켜진 엘리베이터가 멈춰 있고, 옆의 아파트 캐릭터가 땀을 흘리며 지친 표정을 짓는 만평">
+          <span class="tag">두두 만평</span>
+          <span class="sign">점검 중</span>
+          <span class="bubble">“97층까지 쉬지 않고 왔는데…<br>나도 좀 쉬자!”</span>
+        </div>
+        <figcaption><b>오늘의 한 컷 | 97층에서 멈춘 엘리베이터</b> — 97주 연속 오르던 서울 아파트값이 처음 멈춘 장면을 엘리베이터에 빗댔다. 그림 AI 생성</figcaption>
+      </figure>
+
+      <div class="body">
+        <p class="byline">두두 조간 AI 취재팀</p>
+        <p>서울 아파트값이 마침내 한숨을 돌렸다. KB부동산에 따르면 12월 둘째 주(14일 기준) 서울 아파트 매매가격은 한 주 전보다 0.02% 내렸다. 같은 기간 전국은 0.01% 올랐다.</p>
+        <p>서울이 마지막으로 멈춰 섰던 때는 2025년 1월 둘째 주(보합 0.00%)다. 그 뒤로 97주 동안 한 번도 쉬지 않고 오르던 그래프가 처음으로 꺾인 셈이다.</p>
+        <p>매일경제는 이를 두고 「서울 아파트값 ‘진짜’ 꺾였다」고 전했다. 같은 날 다른 기사에서는 “서울 집값 3주째 하락”, “내년 부동산 결국 오른다” 같은 엇갈린 전망도 나란히 실렸다.</p>
+        <p class="src">출처 <a href="https://www.mk.co.kr/article/12238546" target="_blank" rel="noopener">매일경제</a> · <a href="https://www.newsis.com/view/NISI20261220_0021574321" target="_blank" rel="noopener">뉴시스</a> · <a href="https://search.naver.com/search.naver?where=news&amp;sort=0&amp;query=%EB%B6%80%EB%8F%99%EC%82%B0" target="_blank" rel="noopener">네이버 뉴스</a> (2026.12.20)</p>
+      </div>
+    </section>
+
+    <!-- 오른쪽 단 -->
+    <aside class="side">
+      <article>
+        <div class="sec">세금</div>
+        <h3><a href="https://search.naver.com/search.naver?where=news&amp;query=%EA%B3%B5%EC%8B%9C%EA%B0%80%EA%B2%A9%20%EC%95%88%20%EC%98%AC%EB%9D%BC%EB%8F%84%20%EC%A2%85%EB%B6%80%EC%84%B8%205%EC%A1%B0" target="_blank" rel="noopener">공시가 그대로여도 종부세 5조 더 걷힌다</a></h3>
+        <p>공시가격이 지금 수준에 머물러도 종부세 개편으로 개인 주택분 세 부담이 앞으로 5년간 5조원 넘게 늘 수 있다는 분석이 나왔다.</p>
+        <p class="src">출처 <a href="https://news.jtbc.co.kr/article/NB12333872?influxDiv=NAVER" target="_blank" rel="noopener">JTBC</a> · 네이버 뉴스</p>
+      </article>
+
+      <article>
+        <div class="sec">재개발</div>
+        <h3><a href="https://search.naver.com/search.naver?where=news&amp;query=%EC%9E%A5%EC%9C%84%20%EC%8B%A0%EB%A6%BC%20%EC%9E%AC%EA%B0%9C%EB%B0%9C%206969%EA%B0%80%EA%B5%AC" target="_blank" rel="noopener">장위·신림 재개발 본궤도… 6969가구 공급 탄력</a></h3>
+        <p>서울시가 성북구 장위13-1·13-2구역과 관악구 신림4구역 재개발에 속도를 낸다. 7000가구에 가까운 공급 계획이 도시계획위원회 심의를 거쳤다.</p>
+        <p class="src">출처 <a href="https://biz.heraldcorp.com/article/10974976?ref=naver" target="_blank" rel="noopener">헤럴드경제</a> · 네이버 뉴스</p>
+      </article>
+
+      <div class="ad">
+        <span class="ad-tag">광고</span>
+        <div class="ad-title">두두네 일요 브런치</div>
+        <strong>오늘만 <span>0원</span></strong>
+        <p>계란 프라이 2개 + 식빵 무한 리필<br>설거지만 해 주시면 됩니다</p>
+        <span class="coupon">이 신문 보여 주면 커피 무료</span>
+        <div class="tiny">예약: 냉장고 앞 화이트보드 · 영업: 눈 뜰 때부터</div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 나의 관심사 -->
+  <section class="interest" aria-label="나의 관심사">
+    <div class="interest-head">
+      <span class="badge-cam">나의 관심사</span>
+      <h2>사진 · 후지필름</h2>
+      <span class="interest-time">네이버 뉴스 · 12.20 15:24 조회</span>
+    </div>
+    <div class="interest-grid">
+      <article class="gear">
+        <div class="sec">신제품 · 12월 17일 출시</div>
+        <h3><a href="https://search.naver.com/search.naver?where=news&amp;query=%ED%9B%84%EC%A7%80%ED%95%84%EB%A6%84%20X-T6%20%EC%B6%9C%EC%8B%9C" target="_blank" rel="noopener">후지필름 6세대 첫 타자 ‘X-T6’ 나왔다… 4020만 화소에 새 필름 ‘포르테 크롬’</a></h3>
+        <p>후지필름이 6세대 X 시리즈의 첫 미러리스 X-T6를 국내에 정식 출시했다. 딥러닝 성능을 높여 피사체를 찾는 빈도가 전작보다 최대 2배 늘었고, 21번째 필름 시뮬레이션 ‘포르테 크롬’이 새로 들어갔다.</p>
+        <dl class="spec">
+          <div><dt>화소</dt><dd>4020만</dd></div>
+          <div><dt>손떨림 보정</dt><dd>최대 8스톱</dd></div>
+          <div><dt>영상</dt><dd>8K 30p</dd></div>
+          <div><dt>무게</dt><dd>578g</dd></div>
+        </dl>
+        <div class="price">
+          <span>바디 <b>289만9000원</b></span>
+          <span>16-50mm 키트 <b>349만9000원</b></span>
+          <span class="chip">실버 · 블랙</span>
+        </div>
+        <p class="src">출처 <a href="https://www.mt.co.kr/tech/2026/12/17/2026121709031971654" target="_blank" rel="noopener">머니투데이</a> · <a href="https://zdnet.co.kr/view/?no=20261217121743" target="_blank" rel="noopener">지디넷</a> · 네이버 뉴스 — 1월 31일까지 사면 정품 배터리·충전기 증정</p>
+      </article>
+
+      <article class="tips">
+        <div class="sec">이번 주 사진 팁</div>
+        <h3><a href="https://search.naver.com/search.naver?where=news&amp;query=%EC%82%AC%EC%A7%84%20%EC%9E%98%20%EC%B0%8D%EB%8A%94%20%EB%B2%95" target="_blank" rel="noopener">눈 오는 날, 회색 말고 하얗게 찍는 법</a></h3>
+        <ol>
+          <li><b>밝기를 한 칸 올린다</b><span>눈이 화면을 채우면 카메라가 어둡게 찍는다. 화면을 누르고 밝기를 조금만 올리자.</span></li>
+          <li><b>색 하나를 넣는다</b><span>하얀 풍경 속 빨간 우산이나 노란 외투 하나가 시선을 모은다.</span></li>
+          <li><b>배경은 어둡게</b><span>내리는 눈송이는 어두운 나무나 건물을 뒤에 둬야 잘 보인다.</span></li>
+        </ol>
+        <p class="src">출처 <a href="https://www.fntoday.co.kr/news/articleView.html?idxno=407742" target="_blank" rel="noopener">파이낸셜투데이 「설경 사진 잘 찍는 법」</a> 중 3가지 요약</p>
+        <div class="event">후지필름 GFX 10년 특별전 ‘가면의 섬’ — 12월 23일까지</div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="bottom">
+    <div class="fortune">
+      <span class="badge">오늘의 운세</span>
+      <p>엘리베이터가 멈추면 계단이 보인다. 오늘은 한 칸씩 오르는 날.</p>
+    </div>
+    <div class="colophon">
+      Playwright로 네이버 날씨·증권·뉴스를 직접 열어 옮겨 적었습니다(2026.12.20 14:27~28). 원본 기록은 <a href="취재노트.md">취재노트.md</a>에 있습니다.
+      주식·코인 숫자는 재미와 참고용입니다. 투자 결정은 증권사 앱에서 다시 확인하세요. 운세는 재미로 지었습니다.
+    </div>
+  </footer>
+</div>
+</body>
+</html>

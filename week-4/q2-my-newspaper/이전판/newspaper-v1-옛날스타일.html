@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두두 조간 — 2026년 12월 20일 제1호</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f6f1e4;
+    --ink: #1b1813;
+    --ink-soft: #4a443a;
+    --rule: #2a251d;
+    --red: #b3261e;
+    --blue: #1f4e9c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #d9d3c4;
+    color: var(--ink);
+    font-family: "Nanum Myeongjo", "Noto Serif KR", serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .sheet {
+    max-width: 1120px;
+    margin: 28px auto;
+    padding: 26px 34px 30px;
+    background: var(--paper);
+    background-image:
+      radial-gradient(rgba(120, 100, 60, .05) 1px, transparent 1px);
+    background-size: 3px 3px;
+    box-shadow: 0 2px 0 #bdb5a3, 0 18px 40px rgba(0,0,0,.18);
+  }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ── 제호 영역 ── */
+  .masthead {
+    display: grid;
+    grid-template-columns: 230px 1fr 250px;
+    gap: 18px;
+    align-items: stretch;
+    padding-bottom: 10px;
+  }
+  .ear {
+    border: 1.5px solid var(--rule);
+    padding: 8px 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .ear h3 {
+    margin: 0 0 4px;
+    font: 800 12px/1 "Noto Serif KR", serif;
+    letter-spacing: .15em;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 4px;
+  }
+  .wx-now { display: flex; align-items: baseline; gap: 8px; }
+  .wx-now b { font: 900 30px/1 "Noto Serif KR", serif; }
+  .wx-row { display: flex; justify-content: space-between; border-top: 1px dotted var(--ink-soft); margin-top: 3px; padding-top: 3px; }
+  .lo { color: var(--blue); font-weight: 700; }
+  .hi { color: var(--red); font-weight: 700; }
+  .title-block { text-align: center; display: flex; flex-direction: column; justify-content: center; }
+  .title-block .kicker { font: 700 12px/1 "Noto Serif KR", serif; letter-spacing: .5em; color: var(--ink-soft); }
+  .title-block h1 {
+    margin: 6px 0 2px;
+    font: 900 92px/1 "Noto Serif KR", serif;
+    letter-spacing: .06em;
+  }
+  .title-block h1 .seal {
+    display: inline-block;
+    vertical-align: middle;
+    font-size: 20px;
+    line-height: 1.05;
+    writing-mode: vertical-rl;
+    color: var(--paper);
+    background: var(--red);
+    padding: 6px 4px;
+    margin-left: 10px;
+    letter-spacing: 0;
+    border-radius: 2px;
+    transform: translateY(-8px);
+  }
+  .title-block .motto { font-size: 12.5px; color: var(--ink-soft); }
+  .tick { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; align-items: baseline; }
+  .tick a { font-weight: 800; }
+  .tick .p { text-align: right; font-family: "Noto Serif KR", serif; font-weight: 700; }
+  .tick .c { grid-column: 1 / -1; text-align: right; font-size: 11.5px; margin-bottom: 3px; border-bottom: 1px dotted var(--ink-soft); padding-bottom: 3px; }
+  .down { color: var(--blue); }
+  .up { color: var(--red); }
+  .tiny { font-size: 10.5px; color: var(--ink-soft); }
+
+  .dateline {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    border-top: 4px double var(--rule);
+    border-bottom: 1.5px solid var(--rule);
+    padding: 5px 2px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* ── 본문 그리드 ── */
+  .front {
+    display: grid;
+    grid-template-columns: 2.15fr 1fr;
+    gap: 0 26px;
+    margin-top: 16px;
+  }
+  .lead { border-right: 1px solid var(--rule); padding-right: 26px; }
+  .lead .label {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    font: 800 13px/1 "Noto Serif KR", serif;
+    padding: 5px 8px;
+    letter-spacing: .1em;
+  }
+  .lead h2 {
+    margin: 10px 0 8px;
+    font: 900 58px/1.12 "Noto Serif KR", serif;
+    letter-spacing: -.02em;
+    word-break: keep-all;
+  }
+  .lead h2 .hl { box-shadow: inset 0 -16px 0 rgba(179, 38, 30, .18); }
+  .lead .deck {
+    font: 700 20px/1.45 "Noto Serif KR", serif;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+    word-break: keep-all;
+  }
+  .lead-body { display: grid; grid-template-columns: 54px 1fr 1fr; gap: 0 18px; }
+  .vert {
+    writing-mode: vertical-rl;
+    font: 900 26px/1.1 "Noto Serif KR", serif;
+    letter-spacing: .08em;
+    border-right: 1px solid var(--rule);
+    padding-right: 10px;
+    color: var(--red);
+  }
+  .col p {
+    margin: 0 0 10px;
+    font-size: 15px;
+    line-height: 1.75;
+    text-align: justify;
+    word-break: keep-all;
+  }
+  .col p:first-child::first-letter {
+    float: left;
+    font: 900 44px/.9 "Noto Serif KR", serif;
+    padding: 4px 6px 0 0;
+  }
+  .src { font-size: 12px; color: var(--ink-soft); }
+  .src a { border-bottom: 1px solid var(--ink-soft); }
+
+  /* 만평 */
+  .cartoon { margin: 18px 0 0; border: 2px solid var(--rule); padding: 8px; background: #fbf8ef; }
+  .cartoon .cap-top { display: flex; justify-content: space-between; align-items: baseline; font: 900 16px/1 "Noto Serif KR", serif; margin-bottom: 6px; }
+  .cartoon .cap-top span { font: 400 12px/1 "Nanum Myeongjo", serif; color: var(--ink-soft); }
+  .cartoon .frame { position: relative; }
+  .cartoon img { display: block; width: 100%; height: auto; filter: sepia(.25) contrast(1.05); }
+  /* 그림 속 빈 팻말에 '점검 중' 글자를 얹는다 */
+  .sign {
+    position: absolute;
+    left: 32.3%; top: 74.6%;
+    width: 5.4%;
+    text-align: center;
+    white-space: nowrap;
+    letter-spacing: -.05em;
+    font: 900 clamp(6px, 0.85vw, 10px)/1 "Noto Serif KR", serif;
+    color: var(--red);
+    transform: rotate(-2deg);
+  }
+  .bubble {
+    position: absolute;
+    right: 3%; top: 4%;
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+    padding: 6px 12px;
+    font: 800 clamp(11px, 1.5vw, 17px)/1.3 "Noto Serif KR", serif;
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 22px; bottom: -12px;
+    border: 6px solid transparent; border-top: 8px solid var(--ink);
+  }
+  .cartoon figcaption { margin-top: 6px; font-size: 13px; text-align: center; font-weight: 700; }
+
+  /* 오른쪽 단 */
+  .side article { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--rule); }
+  .side .num { font: 900 13px/1 "Noto Serif KR", serif; color: var(--red); letter-spacing: .1em; }
+  .side h4 { margin: 6px 0 8px; font: 900 23px/1.3 "Noto Serif KR", serif; word-break: keep-all; }
+  .side p { margin: 0 0 6px; font-size: 14px; line-height: 1.7; text-align: justify; word-break: keep-all; }
+
+  .ad {
+    border: 3px double var(--ink);
+    padding: 12px 12px 10px;
+    text-align: center;
+    background: repeating-linear-gradient(-45deg, transparent 0 8px, rgba(0,0,0,.025) 8px 9px);
+  }
+  .ad .ad-tag { font-size: 11px; letter-spacing: .4em; color: var(--ink-soft); }
+  .ad strong { display: block; font: 900 27px/1.15 "Noto Serif KR", serif; margin: 6px 0; }
+  .ad .big { font: 900 40px/1 "Noto Serif KR", serif; color: var(--red); }
+  .ad p { margin: 6px 0 0; font-size: 13px; line-height: 1.5; }
+  .ad .coupon { display: inline-block; margin-top: 8px; border: 1.5px dashed var(--ink); padding: 4px 10px; font-weight: 800; font-size: 13px; }
+
+  /* 하단 띠 */
+  .bottom {
+    margin-top: 18px;
+    border-top: 4px double var(--rule);
+    padding-top: 10px;
+    display: grid;
+    grid-template-columns: 1.2fr 2fr;
+    gap: 18px;
+    align-items: center;
+  }
+  .fortune { display: flex; gap: 12px; align-items: center; }
+  .fortune .stamp {
+    flex: none;
+    width: 58px; height: 58px;
+    border: 2px solid var(--red);
+    border-radius: 50%;
+    color: var(--red);
+    display: grid; place-items: center;
+    font: 900 15px/1.1 "Noto Serif KR", serif;
+    text-align: center;
+    transform: rotate(-10deg);
+  }
+  .fortune p { margin: 0; font: 700 17px/1.5 "Noto Serif KR", serif; word-break: keep-all; }
+  .colophon { font-size: 11.5px; color: var(--ink-soft); line-height: 1.6; }
+
+  @media (max-width: 860px) {
+    .sheet { margin: 0; padding: 16px 14px 20px; }
+    .masthead { grid-template-columns: 1fr 1fr; }
+    .title-block { grid-column: 1 / -1; order: -1; }
+    .title-block h1 { font-size: 64px; }
+    .front { grid-template-columns: 1fr; }
+    .lead { border-right: 0; padding-right: 0; border-bottom: 1px solid var(--rule); padding-bottom: 16px; margin-bottom: 16px; }
+    .lead h2 { font-size: 38px; }
+    .lead .deck { font-size: 17px; }
+    .lead-body { grid-template-columns: 40px 1fr; }
+    .lead-body .col + .col { grid-column: 2; }
+    .vert { font-size: 20px; grid-row: span 2; }
+    .bottom { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .masthead { grid-template-columns: 1fr; }
+    .title-block h1 { font-size: 52px; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="masthead">
+    <!-- 왼쪽 귀: 날씨 -->
+    <section class="ear" aria-label="날씨">
+      <h3>☀ 신사동 날씨</h3>
+      <div class="wx-now">
+        <b><a href="https://search.naver.com/search.naver?query=%EC%8B%A0%EC%82%AC%EB%8F%99%20%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">2.1°</a></b>
+        <span>맑음 · 체감 0.3°<br><span class="tiny">14:27 · 미세먼지 좋음</span></span>
+      </div>
+      <div class="wx-row"><span>오늘 (일) 흐림</span><span><span class="lo">-6°</span> / <span class="hi">3°</span></span></div>
+      <div class="wx-row"><span>내일 (월) 맑음→구름</span><span><span class="lo">-4°</span> / <span class="hi">2°</span></span></div>
+      <div class="tiny">강수확률 오늘 30% · 내일 10~20% · <a href="https://search.naver.com/search.naver?query=%EC%8B%A0%EC%82%AC%EB%8F%99%20%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">네이버 날씨</a></div>
+    </section>
+
+    <div class="title-block">
+      <div class="kicker">THE DUDU MORNING</div>
+      <h1>두두 조간<span class="seal">朝刊</span></h1>
+      <div class="motto">“세상에 단 한 부, 나만 읽는 신문”</div>
+    </div>
+
+    <!-- 오른쪽 귀: 시세 -->
+    <section class="ear" aria-label="시세">
+      <h3>📈 오늘의 시세</h3>
+      <div class="tick">
+        <a href="https://finance.naver.com/item/main.naver?code=005930" target="_blank" rel="noopener">삼성전자</a>
+        <span class="p">177,800원</span>
+        <span class="c down">▼ 1,200 (-0.67%) <span class="tiny">· 12.18 마감</span></span>
+
+        <a href="https://m.stock.naver.com/worldstock/stock/NVDA.O/total" target="_blank" rel="noopener">엔비디아</a>
+        <span class="p">141.22$</span>
+        <span class="c up">▲ 3.45 (+2.50%) <span class="tiny">· 美 12.18 마감</span></span>
+
+        <a href="https://search.naver.com/search.naver?query=%EB%B9%84%ED%8A%B8%EC%BD%94%EC%9D%B8%20%EC%8B%9C%EC%84%B8" target="_blank" rel="noopener">비트코인</a>
+        <span class="p">6,285만원</span>
+        <span class="c down">▼ 105만 (-1.64%) <span class="tiny">· 업비트</span></span>
+      </div>
+      <div class="tiny">조회 2026.12.20 14:28 · 네이버 증권 · 재미·참고용</div>
+    </section>
+  </header>
+
+  <div class="dateline">
+    <span>2026년 12월 20일 일요일</span>
+    <span>제1호 · 1면</span>
+    <span>발행·편집인 두두 · AI 취재기자 Claude</span>
+    <span>구독료 0원 (커피 한 잔 환영)</span>
+  </div>
+
+  <main class="front">
+    <!-- 머리기사 -->
+    <section class="lead">
+      <span class="label">머리기사 · 부동산</span>
+      <h2><a href="https://search.naver.com/search.naver?where=news&amp;query=%EC%84%9C%EC%9A%B8%20%EC%95%84%ED%8C%8C%ED%8A%B8%EA%B0%92%2097%EC%A3%BC%20%EB%A7%8C%EC%97%90%20%ED%95%98%EB%9D%BD" target="_blank" rel="noopener">서울 아파트값, <span class="hl">97주 만에</span> 멈춰 서다</a></h2>
+      <p class="deck">2년 가까이 쉬지 않고 오르던 엘리베이터 “잠시 점검 중”… KB통계 서울 -0.02%, 전국은 +0.01%</p>
+
+      <div class="lead-body">
+        <div class="vert">97주 연속 상승 끝</div>
+        <div class="col">
+          <p>서울 아파트값이 마침내 한숨을 돌렸다. KB부동산에 따르면 12월 둘째 주(14일 기준) 서울 아파트 매매가격은 한 주 전보다 0.02% 내렸다. 같은 기간 전국은 0.01% 올랐다.</p>
+          <p>서울이 마지막으로 멈춰 섰던 때는 2025년 1월 둘째 주(보합 0.00%)다. 그 뒤로 97주 동안 한 번도 쉬지 않고 오르던 그래프가 처음으로 꺾인 셈이다.</p>
+        </div>
+        <div class="col">
+          <p>매일경제는 이를 두고 「서울 아파트값 ‘진짜’ 꺾였다」고 전했다. 같은 날 다른 기사에서는 “서울 집값 3주째 하락”, “내년 부동산 결국 오른다” 같은 엇갈린 전망도 나란히 실렸다.</p>
+          <p class="src">출처: <a href="https://www.mk.co.kr/article/12238546" target="_blank" rel="noopener">매일경제</a> · <a href="https://www.newsis.com/view/NISI20261220_0021574321" target="_blank" rel="noopener">뉴시스</a> · <a href="https://search.naver.com/search.naver?where=news&amp;sort=0&amp;query=%EB%B6%80%EB%8F%99%EC%82%B0" target="_blank" rel="noopener">네이버 뉴스</a> (2026.12.20)</p>
+        </div>
+      </div>
+
+      <figure class="cartoon">
+        <div class="cap-top">두두 만평 <span>그림 AI · 아이디어 두두</span></div>
+        <div class="frame">
+          <img src="../만평.png" alt="97층 표시등이 켜진 엘리베이터가 멈춰 있고, 옆의 아파트 캐릭터가 땀을 흘리며 지친 표정을 짓는 만평">
+          <span class="sign">점검 중</span>
+          <span class="bubble">“97층까지 쉬지 않고 왔는데…<br>나도 좀 쉬자!”</span>
+        </div>
+        <figcaption>오늘의 한 컷 — 97층에서 멈춘 엘리베이터</figcaption>
+      </figure>
+    </section>
+
+    <!-- 오른쪽 단 -->
+    <aside class="side">
+      <article>
+        <div class="num">2면 예고 · 세금</div>
+        <h4><a href="https://search.naver.com/search.naver?where=news&amp;query=%EA%B3%B5%EC%8B%9C%EA%B0%80%EA%B2%A9%20%EC%95%88%20%EC%98%AC%EB%9D%BC%EB%8F%84%20%EC%A2%85%EB%B6%80%EC%84%B8%205%EC%A1%B0" target="_blank" rel="noopener">공시가 그대로여도 종부세 5조 더 걷힌다</a></h4>
+        <p>공시가격이 지금 수준에 머물러도 종부세 개편으로 개인 주택분 세 부담이 앞으로 5년간 5조원 넘게 늘 수 있다는 분석이 나왔다.</p>
+        <p class="src">출처: <a href="https://news.jtbc.co.kr/article/NB12333872?influxDiv=NAVER" target="_blank" rel="noopener">JTBC</a> · 네이버 뉴스</p>
+      </article>
+
+      <article>
+        <div class="num">3면 예고 · 재개발</div>
+        <h4><a href="https://search.naver.com/search.naver?where=news&amp;query=%EC%9E%A5%EC%9C%84%20%EC%8B%A0%EB%A6%BC%20%EC%9E%AC%EA%B0%9C%EB%B0%9C%206969%EA%B0%80%EA%B5%AC" target="_blank" rel="noopener">장위·신림 재개발 본궤도… 6969가구 탄력</a></h4>
+        <p>서울시가 성북구 장위13-1·13-2구역과 관악구 신림4구역 재개발에 속도를 낸다. 7000가구에 가까운 공급 계획이 도시계획위원회 심의를 거쳤다.</p>
+        <p class="src">출처: <a href="https://biz.heraldcorp.com/article/10974976?ref=naver" target="_blank" rel="noopener">헤럴드경제</a> · 네이버 뉴스</p>
+      </article>
+
+      <div class="ad">
+        <div class="ad-tag">광 고</div>
+        <strong>두두네 일요 브런치</strong>
+        <div class="big">오늘만 0원</div>
+        <p>계란 프라이 2개 + 식빵 무한 리필<br>설거지만 해 주시면 됩니다</p>
+        <span class="coupon">✂ 이 신문 지참 시 커피 무료</span>
+        <p class="tiny">예약: 냉장고 앞 화이트보드 · 영업시간: 눈 뜰 때부터</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="bottom">
+    <div class="fortune">
+      <div class="stamp">오늘의<br>운세</div>
+      <p>엘리베이터가 멈추면 계단이 보인다. 오늘은 한 칸씩 오르는 날.</p>
+    </div>
+    <div class="colophon">
+      취재: Playwright로 네이버 날씨·증권·뉴스를 직접 열어 옮겨 적었습니다 (2026.12.20 14:27~28). 원본 기록은 <a href="../취재노트.md"><u>취재노트.md</u></a>.<br>
+      주식·코인 숫자는 재미와 참고용입니다. 투자 결정은 증권사 앱에서 다시 확인하세요. 운세는 재미로 지었습니다.
+    </div>
+  </footer>
+</div>
+</body>
+</html>
