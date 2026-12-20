@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>오늘 뭐 입지? — 우리 동네 날씨</title>
+  <meta name="description" content="우리 동네 지금 날씨와 내 옷장에서 고른 오늘의 옷차림">
+  <meta name="theme-color" content="#fff7ed">
+  <!-- 단톡방(카카오톡) 링크 미리보기 -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="오늘 뭐 입지? 🧥 우리 동네 날씨">
+  <meta property="og:description" content="지금 기온이랑 내 옷장에서 고른 오늘의 옷, 우산 챙길지까지 한 번에!">
+  <meta property="og:url" content="https://sinsa-weather.vercel.app/">
+  <meta property="og:image" content="https://sinsa-weather.vercel.app/images/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <style>
+    :root {
+      --bg1: #fff7ed; --bg2: #ffedd5; --ink: #1f2937; --sub: #6b7280; --card: rgba(255,255,255,.78);
+      --accent: #f97316; --line: rgba(0,0,0,.06);
+    }
+    body.rain   { --bg1: #e0e7ff; --bg2: #c7d2fe; --accent: #4f46e5; }
+    body.snow   { --bg1: #f0f9ff; --bg2: #dbeafe; --accent: #0284c7; }
+    body.cloudy, body.fog { --bg1: #f3f4f6; --bg2: #e5e7eb; --accent: #475569; }
+    body.night  { --bg1: #1e1b4b; --bg2: #312e81; --ink: #f8fafc; --sub: #c7d2fe; --card: rgba(255,255,255,.12); --line: rgba(255,255,255,.12); --accent: #fbbf24; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh; color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: linear-gradient(180deg, var(--bg1), var(--bg2)); background-attachment: fixed;
+      transition: background .6s, color .6s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    main { max-width: 440px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); position: relative; z-index: 1; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .date { font-size: 13px; color: var(--sub); }
+    .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { border: 0; padding: 7px 12px; border-radius: 999px; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .chip.on { background: var(--accent); color: #fff; }
+
+    .hero { text-align: center; margin-top: 14px; }
+    .char { width: 210px; height: 210px; margin: 0 auto; border-radius: 36px; overflow: hidden; background: var(--card); display: grid; place-items: center; font-size: 96px; box-shadow: 0 12px 30px rgba(0,0,0,.10); animation: bob 3.2s ease-in-out infinite; }
+    .char img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+    .place { margin-top: 14px; font-size: 15px; color: var(--sub); }
+    .temp { font-size: 76px; font-weight: 800; letter-spacing: -3px; line-height: 1; margin: 4px 0 2px; }
+    .desc { font-size: 17px; font-weight: 600; }
+    .minmax { margin-top: 6px; font-size: 14px; color: var(--sub); }
+    .minmax b { color: var(--ink); }
+
+    .card { margin-top: 14px; background: var(--card); border-radius: 22px; padding: 16px 18px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); }
+    .card h2 { margin: 0 0 8px; font-size: 14px; color: var(--sub); font-weight: 700; }
+    .pick { font-size: 19px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
+    .items { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .item { font-size: 13px; padding: 5px 10px; border-radius: 999px; background: rgba(0,0,0,.05); }
+    body.night .item { background: rgba(255,255,255,.12); }
+    .hint { margin-top: 10px; font-size: 13.5px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
+    .umbrella { display: flex; gap: 10px; align-items: center; font-size: 16px; font-weight: 700; word-break: keep-all; }
+    .umbrella .big { font-size: 30px; }
+    .row { display: flex; justify-content: space-between; align-items: center; }
+    .mini { font-size: 30px; font-weight: 800; }
+    .share { width: 100%; margin-top: 16px; border: 0; padding: 15px; border-radius: 16px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .foot { margin-top: 14px; text-align: center; font-size: 12px; color: var(--sub); line-height: 1.6; }
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: rgba(17,24,39,.9); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 5; }
+    .toast.show { opacity: 1; }
+    .skeleton { opacity: .45; }
+    .err { margin-top: 18px; padding: 14px; border-radius: 14px; background: #fee2e2; color: #991b1b; font-size: 14px; display: none; }
+
+    /* 눈·비 내리는 효과 */
+    #sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .flake { position: absolute; top: -12px; color: #fff; text-shadow: 0 0 4px rgba(56,189,248,.6); animation: fall linear infinite; }
+    .drop { position: absolute; top: -40px; width: 2px; height: 26px; background: linear-gradient(transparent, rgba(79,70,229,.55)); animation: fall linear infinite; }
+    @keyframes fall { to { transform: translate3d(var(--dx, 0), 110vh, 0); } }
+    @media (prefers-reduced-motion: reduce) { .char, .flake, .drop { animation: none; } }
+  </style>
+</head>
+<body>
+  <div id="sky"></div>
+  <main>
+    <div class="top">
+      <div class="chips" id="chips"></div>
+      <div class="date" id="date"></div>
+    </div>
+
+    <section class="hero">
+      <div class="char" id="char">⛅</div>
+      <div class="place" id="place">우리 동네</div>
+      <div class="temp skeleton" id="temp">--°</div>
+      <div class="desc" id="desc">날씨 불러오는 중…</div>
+      <div class="minmax" id="minmax">&nbsp;</div>
+    </section>
+
+    <section class="card">
+      <h2>👗 오늘 뭐 입지?</h2>
+      <div class="pick" id="pick">내 옷장을 뒤적이는 중…</div>
+      <div class="items" id="items"></div>
+      <div class="hint" id="hint"></div>
+    </section>
+
+    <section class="card">
+      <h2>☂️ 우산 챙길까?</h2>
+      <div class="umbrella"><span class="big" id="umbIcon">🌂</span><span id="umb">확인 중…</span></div>
+    </section>
+
+    <section class="card" id="tmrCard" hidden>
+      <h2>🚶 내일 아침 출근길 (9시쯤)</h2>
+      <div class="row"><div id="tmrText" class="hint" style="margin:0"></div><div class="mini" id="tmrTemp"></div></div>
+    </section>
+
+    <div class="err" id="err"></div>
+    <button class="share" id="share">📣 단톡방에 우리 동네 날씨 보내기</button>
+    <div class="foot">
+      날씨: OpenWeather · 옷: 내옷장.md · <span id="updated"></span><br>
+      🔒 날씨 API 키는 서버에만 있어요. 이 화면 코드에는 없어요.
+    </div>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ── 동네 목록: 「우리 동네도 넣어 줘」라는 말을 들으면 여기에 한 줄 추가 ──
+    const PLACES = [
+      { id: 'sinsa',   name: '신사동', sub: '서울 강남구', lat: 37.5240, lon: 127.0226 },
+      { id: 'bundang', name: '분당',   sub: '경기 성남시', lat: 37.3827, lon: 127.1189 },
+    ];
+
+    // 날씨 종류 → 캐릭터 그림 (그림은 맑음·비·눈 3장. 흐림·안개는 맑음 그림을 흐리게)
+    const KIND = {
+      sunny:  { label: '맑음', emoji: '☀️', img: 'sunny' },
+      cloudy: { label: '흐림', emoji: '☁️', img: 'sunny' },
+      fog:    { label: '안개', emoji: '🌫️', img: 'sunny' },
+      rain:   { label: '비',   emoji: '🌧️', img: 'rain' },
+      snow:   { label: '눈',   emoji: '❄️', img: 'snow' },
+    };
+    const CAT_EMOJI = { '아우터': '🧥', '상의': '👕', '하의': '👖', '소품': '🧣' };
+    // 기온별 한마디 (체감 기온 기준)
+    const MOOD = [
+      [-99, '오늘은 패딩 안 입으면 후회해요 🥶'],
+      [0,   '코끝 시린 날, 꽁꽁 싸매고 나가요!'],
+      [5,   '코트 휘날리기 좋은 날 🧥'],
+      [10,  '바람만 잘 막으면 산책하기 딱!'],
+      [15,  '가디건 하나면 하루 종일 OK 🍃'],
+      [20,  '딱 좋은 날씨, 어디든 나가요 ☀️'],
+      [25,  '덥다 더워, 최대한 시원하게 🩳'],
+    ];
+
+    const $ = id => document.getElementById(id);
+    let place = PLACES.find(p => p.id === new URLSearchParams(location.search).get('dong'))
+      || PLACES.find(p => p.id === localStorage.getItem('dong')) || PLACES[0];
+    let wardrobe = null;
+    let lastShare = '';
+
+    // ── 내옷장.md 읽기: "## 분류" 아래 표 | 옷 | 최저 | 최고 | 한마디 | ──
+    async function loadWardrobe() {
+      const res = await fetch(encodeURI('내옷장.md'), { cache: 'no-cache' });
+      if (!res.ok) throw new Error('내옷장.md 를 읽지 못했어요.');
+      const list = [];
+      let cat = '';
+      for (const line of (await res.text()).split('\n')) {
+        const h = line.match(/^##\s+(.+)/);
+        if (h) { cat = h[1].trim(); continue; }
+        const cells = line.split('|').slice(1, -1).map(s => s.trim());
+        if (cells.length >= 3 && !isNaN(parseFloat(cells[1])) && !isNaN(parseFloat(cells[2]))) {
+          list.push({ cat, name: cells[0], min: parseFloat(cells[1]), max: parseFloat(cells[2]), note: cells[3] || '' });
+        }
+      }
+      return list;
+    }
+    const pickFor = (t, cat) => wardrobe.find(w => w.cat === cat && t >= w.min && t < w.max);
+
+    // ── 서버에 날씨 부탁하기 (키는 서버만 알아요) ──
+    async function loadWeather(p) {
+      const res = await fetch(`/api/weather?lat=${p.lat}&lon=${p.lon}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `날씨를 못 불러왔어요 (${res.status})`);
+      return data;
+    }
+
+    function renderChips() {
+      $('chips').innerHTML = '';
+      for (const p of PLACES) {
+        const b = document.createElement('button');
+        b.className = 'chip' + (p.id === place.id ? ' on' : '');
+        b.textContent = p.name;
+        b.onclick = () => { place = p; localStorage.setItem('dong', p.id); history.replaceState(null, '', `?dong=${p.id}`); render(); };
+        $('chips').appendChild(b);
+      }
+    }
+
+    function setCharacter(kind, night) {
+      const k = KIND[kind] || KIND.sunny;
+      const box = $('char');
+      const img = new Image();
+      img.alt = `${k.label} 날씨 캐릭터`;
+      img.onload = () => {
+        box.innerHTML = '';
+        if (kind === 'cloudy' || kind === 'fog') img.style.filter = 'grayscale(.55) brightness(.95)';
+        box.appendChild(img);
+      };
+      img.onerror = () => { box.textContent = night && kind === 'sunny' ? '🌙' : k.emoji; };
+      img.src = `images/${k.img}.jpg`;
+    }
+
+    function sky(kind) {
+      const el = $('sky');
+      el.innerHTML = '';
+      if (kind !== 'snow' && kind !== 'rain') return;
+      const n = kind === 'snow' ? 40 : 60;
+      for (let i = 0; i < n; i++) {
+        const d = document.createElement('div');
+        d.className = kind === 'snow' ? 'flake' : 'drop';
+        if (kind === 'snow') { d.textContent = '❄'; d.style.fontSize = `${8 + Math.random() * 12}px`; d.style.setProperty('--dx', `${(Math.random() - .5) * 120}px`); }
+        else d.style.setProperty('--dx', '-30px');
+        d.style.left = `${Math.random() * 100}%`;
+        d.style.animationDuration = `${kind === 'snow' ? 6 + Math.random() * 6 : .7 + Math.random() * .6}s`;
+        d.style.animationDelay = `${-Math.random() * 8}s`;
+        d.style.opacity = .5 + Math.random() * .5;
+        el.appendChild(d);
+      }
+    }
+
+    function outfit(w) {
+      const t = w.now.feels;
+      const picks = ['아우터', '상의', '하의', '소품'].map(c => pickFor(t, c)).filter(Boolean);
+      const wear = picks.filter(p => p.name !== '겉옷 없이');
+      const mood = MOOD.filter(([min]) => t >= min).pop()[1];
+      const main = wear.filter(p => p.cat !== '소품').map(p => p.name).join(' + ');
+      const extra = wear.filter(p => p.cat === '소품').map(p => p.name);
+
+      $('pick').textContent = `${main}${extra.length ? `, ${extra.join('·')}까지` : ''}! ${mood}`;
+      $('items').innerHTML = picks.map(p => `<span class="item">${CAT_EMOJI[p.cat] || '•'} ${p.name}${p.note ? ` · ${p.note}` : ''}</span>`).join('');
+
+      // 아침저녁 최저 기온이 더 추운 아우터 구간이면 한 줄 더
+      const coldOuter = pickFor(Math.min(w.today.min, t), '아우터');
+      const nowOuter = pickFor(t, '아우터');
+      $('hint').textContent = coldOuter && nowOuter && coldOuter.name !== nowOuter.name
+        ? `💡 오늘 최저 ${w.today.min}°까지 내려가요. 늦게 들어오면 ${coldOuter.name}이 더 나아요.`
+        : `체감 ${t}° 기준으로 내 옷장에서 골랐어요.`;
+      return { main, extra, mood };
+    }
+
+    function umbrella(u) {
+      $('umbIcon').textContent = u.need ? (u.snow ? '☃️' : '☂️') : '🌂';
+      $('umb').textContent = u.need
+        ? (u.when === '지금' ? `지금 ${u.snow ? '눈' : '비'}가 와요. 우산 꼭 챙기세요!` : `${u.when}쯤 ${u.snow ? '눈' : '비'} 소식 (강수확률 ${u.pop}%). 우산 챙기세요!`)
+        : `앞으로 12시간 강수확률 ${u.pop}%. 우산은 두고 가도 돼요.`;
+      return u.need;
+    }
+
+    async function render() {
+      renderChips();
+      $('err').style.display = 'none';
+      $('place').textContent = `📍 ${place.name} · ${place.sub}`;
+      $('temp').classList.add('skeleton');
+      try {
+        const [w] = await Promise.all([loadWeather(place), wardrobe ? null : loadWardrobe().then(l => { wardrobe = l; })]);
+        const k = KIND[w.now.kind] || KIND.sunny;
+        document.body.className = `${w.now.kind}${w.now.night ? ' night' : ''}`;
+        setCharacter(w.now.kind, w.now.night);
+        sky(w.now.kind);
+        $('temp').textContent = `${w.now.temp}°`;
+        $('temp').classList.remove('skeleton');
+        $('desc').textContent = `${k.emoji} ${w.now.desc}`;
+        $('minmax').innerHTML = `최고 <b>${w.today.max}°</b> · 최저 <b>${w.today.min}°</b> · 체감 <b>${w.now.feels}°</b>`;
+        const o = outfit(w);
+        const needUmb = umbrella(w.umbrella);
+        if (w.tomorrowMorning) {
+          const m = w.tomorrowMorning;
+          $('tmrCard').hidden = false;
+          $('tmrTemp').textContent = `${m.temp}°`;
+          const mo = pickFor(m.feels, '아우터');
+          $('tmrText').textContent = `${(KIND[m.kind] || KIND.sunny).emoji} ${m.desc} · 체감 ${m.feels}°${mo && mo.name !== '겉옷 없이' ? ` → ${mo.name} 입고 나가요` : ''}${m.pop >= 50 ? ' · 우산 필요' : ''}`;
+        }
+        $('updated').textContent = `${new Date(w.updatedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} 기준`;
+        lastShare = `[${place.name} 날씨] 지금 ${w.now.temp}° ${w.now.desc} (최고 ${w.today.max}° / 최저 ${w.today.min}°)\n👗 오늘은 ${o.main}${o.extra.length ? ` + ${o.extra.join('·')}` : ''}\n${needUmb ? '☂️ 우산 챙기세요!' : '🌂 우산은 필요 없어요'}`;
+      } catch (e) {
+        $('err').textContent = `😢 ${e.message}`;
+        $('err').style.display = 'block';
+        $('desc').textContent = '날씨를 못 불러왔어요';
+      }
+    }
+
+    function toast(msg) {
+      $('toast').textContent = msg;
+      $('toast').classList.add('show');
+      setTimeout(() => $('toast').classList.remove('show'), 1800);
+    }
+
+    $('share').onclick = async () => {
+      const url = `${location.origin}/?dong=${place.id}`;
+      const text = `${lastShare || '우리 동네 날씨 보러 오세요!'}\n`;
+      if (navigator.share) {
+        try { await navigator.share({ title: '오늘 뭐 입지?', text, url }); } catch { /* 취소 */ }
+        return;
+      }
+      try { await navigator.clipboard.writeText(`${text}${url}`); toast('복사했어요! 단톡방에 붙여 넣으세요 📋'); }
+      catch { prompt('아래 글을 복사해서 단톡방에 붙여 넣으세요', `${text}${url}`); }
+    };
+
+    const now = new Date();
+    $('date').textContent = `${now.getMonth() + 1}월 ${now.getDate()}일 ${'일월화수목금토'[now.getDay()]}요일`;
+    render();
+  </script>
+</body>
+</html>

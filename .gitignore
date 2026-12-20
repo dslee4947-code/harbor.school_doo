@@ -34,3 +34,6 @@ week-3/q1-drama-posters/인물/원본_이미지/
 # API 키 (절대 올리지 않음)
 .env
 .env.*
+
+# q6 날씨 캐릭터 원본 사진 (개인 사진, 저장소에는 넣지 않음)
+week-4/q6-weather-share/원본_사진/
