@@ -37,3 +37,9 @@ week-3/q1-drama-posters/인물/원본_이미지/
 
 # q6 날씨 캐릭터 원본 사진 (개인 사진, 저장소에는 넣지 않음)
 week-4/q6-weather-share/원본_사진/
+
+# q5 녹음·받아쓴 글 (개인 이야기, 저장소에는 넣지 않음)
+week-4/q5-voice-blog/*.m4a
+week-4/q5-voice-blog/transcript.md
+week-4/q5-voice-blog/KakaoTalk_*.jpg
+week-4/q5-voice-blog/photos/
