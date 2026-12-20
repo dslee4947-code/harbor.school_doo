@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "weather-share",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["q6-weather-share/server.js"],
+      "env": { "PORT": "3016" },
+      "port": 3016
+    }
+  ]
+}

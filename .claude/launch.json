@@ -65,6 +65,13 @@
       "port": 5187
     },
     {
+      "name": "weather-share",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["week-4/q6-weather-share/server.js"],
+      "env": { "PORT": "3016" },
+      "port": 3016
+    },
+    {
       "name": "my-chatgpt",
       "runtimeExecutable": "node",
       "runtimeArgs": [

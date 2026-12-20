@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>할 일</title>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <!-- Babel은 반드시 7.x로 고정 (8.x는 인라인 JSX가 동작하지 않음) -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.25.9/babel.min.js"></script>
+</head>
+<body class="min-h-screen bg-stone-100 text-stone-900">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useRef, useEffect } = React;
+
+    // ========================================
+    // 🌐 API
+    // ========================================
+
+    async function api(path, method = 'GET', body) {
+      let res;
+      try {
+        res = await fetch('/api/todos' + path, {
+          method,
+          headers: body ? { 'Content-Type': 'application/json' } : undefined,
+          body: body ? JSON.stringify(body) : undefined,
+        });
+      } catch {
+        throw new Error('서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
+      }
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json) throw new Error(json?.message || '요청을 처리하지 못했어요.');
+      return json.data;
+    }
+
+    // ========================================
+    // 🎨 Design System Components
+    // ========================================
+
+    function Button({ variant = 'primary', className = '', ...props }) {
+      const variants = {
+        primary: 'bg-emerald-700 text-white hover:bg-emerald-800 disabled:bg-stone-300 disabled:text-stone-600',
+        ghost: 'text-stone-600 hover:bg-stone-200 hover:text-stone-900',
+      };
+      return (
+        <button
+          type="button"
+          className={`min-h-[44px] shrink-0 rounded-lg px-4 font-medium transition-colors disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${variants[variant]} ${className}`}
+          {...props}
+        />
+      );
+    }
+
+    // ========================================
+    // 🧩 Todo Components
+    // ========================================
+
+    const FILTERS = [
+      { key: 'all', label: '전체', match: () => true, empty: '할 일이 없어요. 위에서 하나 추가해 보세요.' },
+      { key: 'active', label: '남은 일', match: (todo) => !todo.done, empty: '남은 일이 없어요.' },
+      { key: 'done', label: '완료', match: (todo) => todo.done, empty: '아직 완료한 일이 없어요.' },
+    ];
+
+    function TodoForm({ onAdd, inputRef }) {
+      const [text, setText] = useState('');
+      const [saving, setSaving] = useState(false);
+      const trimmed = text.trim();
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (!trimmed || saving) return;
+        setSaving(true);
+        // 저장에 실패하면 쓴 글을 지우지 않는다
+        if (await onAdd(trimmed)) setText('');
+        setSaving(false);
+        inputRef.current.focus();
+      };
+
+      return (
+        <form onSubmit={handleSubmit} className="flex gap-2">
+          <input
+            ref={inputRef}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            aria-label="새 할 일"
+            placeholder="무엇을 해야 하나요?"
+            maxLength={200}
+            autoFocus
+            className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-stone-400 bg-white px-3 placeholder:text-stone-500 focus:border-emerald-700 focus:outline-none focus:ring-1 focus:ring-emerald-700"
+          />
+          <Button type="submit" disabled={!trimmed || saving}>추가</Button>
+        </form>
+      );
+    }
+
+    function TodoItem({ todo, onToggle, onEdit, onDelete }) {
+      const [draft, setDraft] = useState(null); // null이면 수정 중이 아님
+
+      if (draft !== null) {
+        const trimmed = draft.trim();
+        const save = async (e) => {
+          e.preventDefault();
+          if (!trimmed) return;
+          if (trimmed === todo.text || (await onEdit(todo.id, trimmed))) setDraft(null);
+        };
+        return (
+          <li className="py-1">
+            <form onSubmit={save} className="flex items-center gap-2">
+              <input
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => e.key === 'Escape' && setDraft(null)}
+                aria-label="할 일 수정"
+                maxLength={200}
+                autoFocus
+                className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-stone-400 bg-white px-3 focus:border-emerald-700 focus:outline-none focus:ring-1 focus:ring-emerald-700"
+              />
+              <Button type="submit" disabled={!trimmed}>저장</Button>
+              <Button variant="ghost" onClick={() => setDraft(null)}>취소</Button>
+            </form>
+          </li>
+        );
+      }
+
+      return (
+        <li className="flex items-center gap-2 py-1">
+          <label className="flex min-h-[44px] min-w-0 flex-1 cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              checked={todo.done}
+              onChange={() => onToggle(todo)}
+              className="h-5 w-5 shrink-0 accent-emerald-700"
+            />
+            <span className={`min-w-0 break-words ${todo.done ? 'text-stone-500 line-through' : ''}`}>
+              {todo.text}
+            </span>
+          </label>
+          <Button variant="ghost" aria-label={`${todo.text} 수정`} onClick={() => setDraft(todo.text)} className="!px-2">
+            수정
+          </Button>
+          <Button variant="ghost" className="!px-2" aria-label={`${todo.text} 삭제`} onClick={() => onDelete(todo.id)}>
+            삭제
+          </Button>
+        </li>
+      );
+    }
+
+    // ========================================
+    // 📄 Todo Page
+    // ========================================
+
+    function TodoPage() {
+      // 데이터는 DB에 있고, 화면은 서버가 돌려준 값으로만 바꾼다
+      const [todos, setTodos] = useState([]);
+      const [status, setStatus] = useState('loading'); // loading | ready | failed
+      const [error, setError] = useState('');
+      const [filterKey, setFilterKey] = useState('all');
+      const inputRef = useRef(null);
+
+      const filter = FILTERS.find((f) => f.key === filterKey);
+      const visibleTodos = todos.filter(filter.match);
+      const activeCount = todos.filter((todo) => !todo.done).length;
+
+      const load = async () => {
+        setStatus('loading');
+        setError('');
+        try {
+          setTodos(await api(''));
+          setStatus('ready');
+        } catch (err) {
+          setError(err.message);
+          setStatus('failed');
+        }
+      };
+
+      useEffect(() => { load(); }, []);
+
+      // 요청이 성공했을 때만 화면을 바꾼다. 성공 여부를 돌려준다.
+      const run = async (request, apply) => {
+        setError('');
+        try {
+          const data = await request();
+          setTodos((prev) => apply(prev, data));
+          return true;
+        } catch (err) {
+          setError(err.message);
+          return false;
+        }
+      };
+
+      const replace = (prev, saved) => prev.map((todo) => (todo.id === saved.id ? saved : todo));
+
+      const addTodo = async (text) => {
+        const ok = await run(() => api('', 'POST', { text }), (prev, saved) => [...prev, saved]);
+        // 완료 필터에서 추가하면 새 항목이 안 보이므로 전체로 돌린다
+        if (ok && filterKey === 'done') setFilterKey('all');
+        return ok;
+      };
+
+      const toggleTodo = (todo) => run(() => api(`/${todo.id}`, 'PATCH', { done: !todo.done }), replace);
+
+      const editTodo = (id, text) => run(() => api(`/${id}`, 'PATCH', { text }), replace);
+
+      const deleteTodo = async (id) => {
+        const ok = await run(() => api(`/${id}`, 'DELETE'), (prev) => prev.filter((todo) => todo.id !== id));
+        if (ok) inputRef.current.focus();
+      };
+
+      return (
+        <main className="mx-auto max-w-lg px-4 py-10 sm:py-16">
+          <header className="mb-6 flex items-baseline justify-between">
+            <h1 className="text-3xl font-bold">할 일</h1>
+            <p aria-live="polite" className="text-stone-600">{activeCount}개 남음</p>
+          </header>
+
+          <TodoForm onAdd={addTodo} inputRef={inputRef} />
+
+          {error && (
+            <p role="alert" className="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-red-800">{error}</p>
+          )}
+
+          <div role="group" aria-label="할 일 필터" className="mt-6 flex gap-1 border-b border-stone-300 pb-2">
+            {FILTERS.map(({ key, label }) => (
+              <Button
+                key={key}
+                variant="ghost"
+                aria-pressed={filterKey === key}
+                onClick={() => setFilterKey(key)}
+                className={filterKey === key ? 'bg-stone-200 text-stone-900' : ''}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+
+          {status === 'loading' ? (
+            <p className="py-12 text-center text-stone-600">불러오는 중…</p>
+          ) : status === 'failed' ? (
+            <div className="py-12 text-center"><Button onClick={load}>다시 불러오기</Button></div>
+          ) : visibleTodos.length === 0 ? (
+            <p className="py-12 text-center text-stone-600">{filter.empty}</p>
+          ) : (
+            <ul className="divide-y divide-stone-300">
+              {visibleTodos.map((todo) => (
+                <TodoItem key={todo.id} todo={todo} onToggle={toggleTodo} onEdit={editTodo} onDelete={deleteTodo} />
+              ))}
+            </ul>
+          )}
+        </main>
+      );
+    }
+
+    // ========================================
+    // 🚀 Rendering
+    // ========================================
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<TodoPage />);
+  </script>
+</body>
+</html>
