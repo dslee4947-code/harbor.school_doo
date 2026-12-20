@@ -37,10 +37,16 @@ def esc(s):
     return html.escape(s or "")
 
 
+def keep(s):
+    """마지막 두 단어를 붙여서, 단어 하나만 다음 줄로 떨어지지 않게 한다."""
+    head, sp, tail = esc(s).rpartition(" ")
+    return f"{head}&nbsp;{tail}" if sp else tail
+
+
 def sentences(text):
     """본문을 문장 단위로 나눠 한 문장씩 한 줄에 둔다."""
     parts = re.split(r"(?<=[.!?])\s+", text.strip())
-    return "".join(f"<p>{esc(p)}</p>" for p in parts if p)
+    return "".join(f"<p>{keep(p)}</p>" for p in parts if p)
 
 
 ART = {
@@ -50,7 +56,7 @@ ART = {
     <div class="row good"><span class="tag">컴포트</span><span class="bar" style="width:62%"></span><b>-8°</b></div>
     <div class="row"><span class="tag">리미트</span><span class="bar" style="width:84%"></span><b>-14°</b></div>
     <div class="row dim"><span class="tag">익스트림</span><span class="bar" style="width:100%"></span><b>-30°</b></div>
-    <div class="note">이 숫자로 골라 ↑</div>
+    <div class="note">이 숫자로 고르기 ↑</div>
   </div>
 </div>""",
     "매트": """
@@ -143,7 +149,7 @@ def cover_title(t):
     head, _, tail = t.partition(",")
     if not tail:
         return esc(t)
-    return f"{esc(head)},<br><em>{esc(tail.strip())}</em>"
+    return f"{esc(head)},<br><em>{keep(tail.strip())}</em>"
 
 
 def build_html(cards):
@@ -159,14 +165,14 @@ def build_html(cards):
         art = ART.get(c.get("그림", ""), "")
         out.append(f"""<section class="card point" id="c{i}"><div class="in">
   <div class="num"><span>{n}</span>CHECK {n:02d}</div>
-  <h2>{esc(c.get('제목'))}</h2>
+  <h2>{keep(c.get('제목'))}</h2>
   {art}
   <div class="body">{sentences(c.get('본문', ''))}</div>
 </div>{foot(i)}</section>""")
     c = cards[4]
     checks = "".join(f'<div class="check"><i>✓</i>{esc(x.strip())}</div>' for x in c.get("한 줄 정리", "").split("·"))
     out.append(f"""<section class="card outro" id="c5"><div class="in">
-  <h2>{cover_title(c.get("제목", "겨울 백패킹, 이것만 기억해!"))}</h2>
+  <h2>{cover_title(c.get("제목", "겨울 백패킹, 이것만 기억하기!"))}</h2>
   <div class="checks">{checks}</div>
   <div class="save"><span class="bm"></span>{esc(c.get('마무리'))}</div>
 </div>{foot(5)}</section>""")
