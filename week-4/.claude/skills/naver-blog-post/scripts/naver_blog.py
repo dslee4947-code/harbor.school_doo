@@ -1,6 +1,6 @@
 """네이버 블로그 글쓰기 도우미. 사용법은 ../SKILL.md 참고.
 
-open | status | draft 글.md | edit 글주소 [--image 파일] | publish --visibility 범위 [--dry-run]
+open | status | draft 글.md | edit 글주소 [--image 파일] | save [--dry-run] | publish --visibility 범위 [--dry-run]
 """
 import argparse
 import re
@@ -178,6 +178,26 @@ def edit(page, a):
     print("수정 화면 준비 완료 (아직 발행 안 함)")
 
 
+def save(page, a):
+    """편집기 오른쪽 위의 「저장」(임시저장) 버튼만 누른다. 발행은 하지 않는다."""
+    f = editor(page)
+    if not f or not editor_text(f):
+        sys.exit("저장할 글이 편집기에 없습니다.")
+    buttons = f.locator("button").filter(has_text=re.compile(r"^\s*저장\s*\d*\s*$"))
+    labels = [t.strip() for t in buttons.all_inner_texts()]
+    print("저장 버튼 후보:", labels)
+    if buttons.count() != 1:
+        sys.exit("저장 버튼을 하나로 찾지 못해 누르지 않았습니다.")
+    if a.dry_run:
+        print("시험 실행: 저장하지 않았습니다.")
+        return
+    buttons.first.click()
+    page.wait_for_timeout(2500)
+    if a.shot:
+        page.screenshot(path=a.shot)
+    print("임시저장 완료 (발행 안 함)")
+
+
 def publish(page, a):
     f = editor(page)
     if not f or not editor_text(f):
@@ -228,6 +248,9 @@ def main():
     p = sub.add_parser("publish")
     p.add_argument("--visibility", required=True, choices=SCOPES)
     p.add_argument("--dry-run", action="store_true")
+    sv = sub.add_parser("save")
+    sv.add_argument("--shot")
+    sv.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
     if a.cmd == "open":
@@ -240,7 +263,7 @@ def main():
             names = {c["name"] for c in browser.contexts[0].cookies("https://blog.naver.com")}
             print("로그인됨" if "NID_AUT" in names else "LOGIN_NEEDED")
             return
-        {"draft": draft, "edit": edit, "publish": publish}[a.cmd](get_page(browser), a)
+        {"draft": draft, "edit": edit, "save": save, "publish": publish}[a.cmd](get_page(browser), a)
 
 
 if __name__ == "__main__":
