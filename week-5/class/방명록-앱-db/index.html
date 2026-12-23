@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>방명록 (DB)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { fontFamily: { sans: ['Pretendard', 'system-ui', 'sans-serif'] } } },
+    };
+  </script>
+  <!-- 버전 고정 필수: Babel 8.x에서는 인라인 JSX가 동작하지 않는다 -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.25.9/babel.min.js"></script>
+  <style>
+    body { word-break: keep-all; overflow-wrap: anywhere; }
+    @keyframes enter { from { opacity: 0; transform: translateY(-8px); } }
+    @media (prefers-reduced-motion: no-preference) {
+      .enter { animation: enter .3s ease-out; }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 font-sans antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    // ========================================
+    // React Hooks
+    // ========================================
+    const { useState, useMemo, useEffect, useCallback } = React;
+
+    // ========================================
+    // 📡 서버 통신 (글 목록은 server.js가 Supabase DB에서 읽어 온다)
+    // ========================================
+    const MINUTE = 60 * 1000;
+    const HOUR = 60 * MINUTE;
+    const DAY = 24 * HOUR;
+    const MESSAGE_MAX = 200;
+    const NAME_MAX = 12;
+    const MOODS = ['😊', '🎉', '💚', '👏', '☕', '🌱'];
+
+    const API_BASE_URL = '/api';
+
+    // 내 글과 내 공감을 알아보기 위한 브라우저별 임의 번호
+    const CLIENT_ID = (() => {
+      const key = 'guestbook-client-id';
+      const saved = localStorage.getItem(key);
+      if (saved) return saved;
+      const created = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(36)).join('-');
+      localStorage.setItem(key, created);
+      return created;
+    })();
+
+    async function request(endpoint, method = 'GET', body) {
+      let result;
+      try {
+        const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+          method,
+          headers: { 'Content-Type': 'application/json', 'X-Client-Id': CLIENT_ID },
+          body: body && JSON.stringify(body),
+        });
+        result = await res.json();
+      } catch {
+        throw new Error('서버에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.');
+      }
+      if (!result.success) throw new Error(result.message);
+      return result.data;
+    }
+
+    function formatTime(timestamp) {
+      const diff = Date.now() - timestamp;
+      if (diff < MINUTE) return '방금 전';
+      if (diff < HOUR) return `${Math.floor(diff / MINUTE)}분 전`;
+      if (diff < DAY) return `${Math.floor(diff / HOUR)}시간 전`;
+      return `${Math.floor(diff / DAY)}일 전`;
+    }
+
+    // ========================================
+    // 🎨 Design System Components
+    // ========================================
+    const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700';
+
+    function Button({ variant = 'primary', size = 'md', className = '', type = 'button', ...props }) {
+      const variants = {
+        primary: 'bg-emerald-700 text-white hover:bg-emerald-800',
+        danger: 'bg-red-600 text-white hover:bg-red-700',
+        ghost: 'text-stone-600 hover:bg-stone-100',
+      };
+      const sizes = { sm: 'min-h-[36px] px-3 text-sm', md: 'min-h-[48px] px-5 text-base' };
+      return (
+        <button
+          type={type}
+          className={`rounded-lg font-semibold transition-colors ${FOCUS} ${variants[variant]} ${sizes[size]} ${className}`}
+          {...props}
+        />
+      );
+    }
+
+    function Field({ as: Tag = 'input', id, label, hint, error, className = '', ...props }) {
+      return (
+        <div>
+          <div className="mb-2 flex items-baseline justify-between">
+            <label htmlFor={id} className="text-sm font-semibold">{label}</label>
+            {hint && <span className="text-xs tabular-nums text-stone-500">{hint}</span>}
+          </div>
+          <Tag
+            id={id}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? `${id}-error` : undefined}
+            className={`w-full rounded-lg border bg-white px-4 py-3 text-base placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-700 ${error ? 'border-red-500' : 'border-stone-300'} ${className}`}
+            {...props}
+          />
+          {error && <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm text-red-600">{error}</p>}
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🧩 방명록 컴포넌트
+    // ========================================
+    function GuestbookForm({ onSubmit }) {
+      const [name, setName] = useState('');
+      const [message, setMessage] = useState('');
+      const [mood, setMood] = useState(MOODS[0]);
+      const [errors, setErrors] = useState({});
+      const [sending, setSending] = useState(false);
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (sending) return;
+        const next = {};
+        if (!name.trim()) next.name = '이름을 적어 주세요.';
+        if (!message.trim()) next.message = '남길 말을 적어 주세요.';
+        setErrors(next);
+        if (Object.keys(next).length > 0) {
+          document.getElementById(next.name ? 'name' : 'message').focus();
+          return;
+        }
+        setSending(true);
+        try {
+          await onSubmit({ name: name.trim(), message: message.trim(), mood });
+          setMessage('');
+        } catch (err) {
+          setErrors({ form: err.message });
+        } finally {
+          setSending(false);
+        }
+      };
+
+      return (
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <Field
+            id="name" label="이름" placeholder="별명도 좋아요" autoComplete="nickname"
+            maxLength={NAME_MAX} value={name} error={errors.name}
+            onChange={(e) => { setName(e.target.value); setErrors((prev) => ({ ...prev, name: '' })); }}
+          />
+
+          <fieldset>
+            <legend className="mb-2 text-sm font-semibold">오늘의 기분</legend>
+            <div className="grid grid-cols-6 gap-2">
+              {MOODS.map((item) => (
+                <button
+                  key={item} type="button" aria-label={`기분 ${item}`} aria-pressed={mood === item}
+                  onClick={() => setMood(item)}
+                  className={`h-12 rounded-lg border text-xl transition-colors ${FOCUS} ${mood === item ? 'border-emerald-700 bg-emerald-50 ring-1 ring-emerald-700' : 'border-stone-300 bg-white hover:bg-stone-100'}`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <Field
+            as="textarea" id="message" label="남길 말" rows={4} className="resize-none"
+            placeholder="반가운 인사 한마디를 남겨 주세요"
+            hint={`${message.length}/${MESSAGE_MAX}`} maxLength={MESSAGE_MAX}
+            value={message} error={errors.message}
+            onChange={(e) => { setMessage(e.target.value); setErrors((prev) => ({ ...prev, message: '' })); }}
+          />
+
+          {errors.form && <p role="alert" className="text-sm text-red-600">{errors.form}</p>}
+          <Button type="submit" disabled={sending} className="w-full disabled:opacity-60">
+            {sending ? '남기는 중…' : '방명록 남기기'}
+          </Button>
+        </form>
+      );
+    }
+
+    function EntryItem({ entry, onLike, onDelete }) {
+      const [confirming, setConfirming] = useState(false);
+
+      return (
+        <li className="enter flex gap-4 border-b border-stone-200 py-6">
+          <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xl">
+            {entry.mood}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <strong className="font-semibold">{entry.name}</strong>
+              {entry.mine && <span className="text-xs font-semibold text-emerald-700">내 글</span>}
+              <time dateTime={new Date(entry.createdAt).toISOString()} className="text-sm text-stone-500">
+                {formatTime(entry.createdAt)}
+              </time>
+            </div>
+            <p className="mt-1.5 whitespace-pre-wrap leading-relaxed text-stone-700">{entry.message}</p>
+
+            <div className="-ml-3 mt-2 flex flex-wrap items-center gap-1">
+              <Button
+                variant="ghost" size="sm" aria-pressed={entry.liked}
+                aria-label={`${entry.name}님의 글 공감 ${entry.likes}개`}
+                onClick={() => onLike(entry.id)}
+                className={entry.liked ? '!text-emerald-700' : ''}
+              >
+                {entry.liked ? '♥' : '♡'} 공감 <span className="tabular-nums">{entry.likes}</span>
+              </Button>
+              {entry.mine && !confirming && (
+                <Button variant="ghost" size="sm" onClick={() => setConfirming(true)}>삭제</Button>
+              )}
+              {confirming && (
+                <React.Fragment>
+                  <span className="px-2 text-sm text-stone-600">이 글을 삭제할까요?</span>
+                  <Button variant="danger" size="sm" onClick={() => onDelete(entry.id)}>삭제하기</Button>
+                  <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>취소</Button>
+                </React.Fragment>
+              )}
+            </div>
+          </div>
+        </li>
+      );
+    }
+
+    // ========================================
+    // 📄 방명록 페이지
+    // ========================================
+    function GuestbookPage() {
+      const [entries, setEntries] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState('');
+      const [sort, setSort] = useState('latest');
+
+      const sortedEntries = useMemo(() => [...entries].sort((a, b) => (
+        (sort === 'likes' && b.likes - a.likes) || b.createdAt - a.createdAt
+      )), [entries, sort]);
+
+      const loadEntries = useCallback(async () => {
+        setLoading(true);
+        setError('');
+        try {
+          setEntries(await request('/entries'));
+        } catch (err) {
+          setError(err.message);
+        } finally {
+          setLoading(false);
+        }
+      }, []);
+
+      useEffect(() => { loadEntries(); }, [loadEntries]);
+
+      const addEntry = async (values) => {
+        const created = await request('/entries', 'POST', values);
+        setEntries((prev) => [created, ...prev]);
+        setSort('latest');
+      };
+
+      const toggleLike = async (id) => {
+        const { liked } = entries.find((entry) => entry.id === id);
+        try {
+          const updated = await request(`/entries/${id}/like`, 'PUT', { liked: !liked });
+          setEntries((prev) => prev.map((entry) => (entry.id === id ? updated : entry)));
+          setError('');
+        } catch (err) {
+          setError(err.message);
+        }
+      };
+
+      const deleteEntry = async (id) => {
+        try {
+          await request(`/entries/${id}`, 'DELETE');
+          setEntries((prev) => prev.filter((entry) => entry.id !== id));
+          setError('');
+        } catch (err) {
+          setError(err.message);
+        }
+      };
+
+      return (
+        <main className="mx-auto grid max-w-5xl gap-12 px-5 py-10 sm:px-8 lg:grid-cols-[360px_1fr] lg:gap-16 lg:py-20">
+          <section className="lg:sticky lg:top-20 lg:self-start">
+            <h1 className="text-4xl font-bold tracking-tight">방명록</h1>
+            <p className="mb-8 mt-3 leading-relaxed text-stone-600">들러 주셔서 고마워요. 짧은 인사도 반갑습니다.</p>
+            <GuestbookForm onSubmit={addEntry} />
+          </section>
+
+          <section aria-labelledby="list-title">
+            <div className="flex items-center justify-between border-b border-stone-900 pb-3">
+              <h2 id="list-title" className="text-lg font-bold" aria-live="polite">
+                남겨진 글 <span className="tabular-nums text-emerald-700">{entries.length}</span>
+              </h2>
+              <div role="group" aria-label="정렬" className="flex">
+                {[['latest', '최신순'], ['likes', '공감순']].map(([value, label]) => (
+                  <Button
+                    key={value} variant="ghost" size="sm" aria-pressed={sort === value}
+                    onClick={() => setSort(value)}
+                    className={sort === value ? '!text-stone-900 underline decoration-2 underline-offset-4' : 'font-normal'}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {error && (
+              <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                {error}
+                <Button variant="ghost" size="sm" onClick={loadEntries}>다시 불러오기</Button>
+              </div>
+            )}
+
+            {loading && entries.length === 0 && (
+              <p role="status" className="py-16 text-center text-stone-500">글을 불러오는 중이에요…</p>
+            )}
+
+            {sortedEntries.length > 0 && (
+              <ul>
+                {sortedEntries.map((entry) => (
+                  <EntryItem key={entry.id} entry={entry} onLike={toggleLike} onDelete={deleteEntry} />
+                ))}
+              </ul>
+            )}
+
+            {!loading && !error && entries.length === 0 && (
+              <p className="py-16 text-center text-stone-500">아직 남겨진 글이 없어요. 첫 인사를 남겨 주세요.</p>
+            )}
+          </section>
+        </main>
+      );
+    }
+
+    // ========================================
+    // 🚀 App & Rendering
+    // ========================================
+    function App() {
+      return <GuestbookPage />;
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

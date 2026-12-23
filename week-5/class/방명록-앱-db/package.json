@@ -1,0 +1,17 @@
+{
+  "name": "guestbook-db",
+  "version": "1.0.0",
+  "private": true,
+  "description": "방명록 앱 (Supabase Postgres)",
+  "main": "server.js",
+  "scripts": {
+    "setup": "node setup.js",
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}
